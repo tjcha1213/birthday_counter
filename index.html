@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Solve three Sudoku puzzles to unlock a birthday present." />
+    <meta name="theme-color" content="#17182b" />
+    <meta name="description" content="Clear three Sudoku puzzles before the birthday to unlock the present." />
     <title>Birthday Sudoku</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
@@ -12,112 +12,195 @@
   <body>
     <header class="topbar">
       <a class="brand" href="#game" aria-label="Birthday Sudoku home">
-        <span class="brand-grid" aria-hidden="true"><i>9</i><i>3</i><i>6</i><i>2</i></span>
+        <span class="brand-mark" aria-hidden="true">9</span>
         <span>Birthday Sudoku</span>
       </a>
-      <button class="settings-button" id="settings-button" type="button">Birthday settings</button>
+      <button class="date-button" id="settings-button" type="button">Change birthday</button>
     </header>
 
     <main id="game">
-      <section class="birthday-status" aria-labelledby="birthday-heading">
-        <div class="birthday-copy">
-          <span class="birthday-emoji" aria-hidden="true">🎂</span>
-          <div>
-            <p class="label">BIRTHDAY COUNTDOWN</p>
-            <h1 id="birthday-heading"><span id="display-name">Puzzle star</span>’s birthday</h1>
-            <p class="date" id="deadline-date">Next birthday</p>
+      <section class="challenge-panel" aria-labelledby="challenge-title">
+        <div>
+          <p class="eyebrow">THE BIRTHDAY CHALLENGE</p>
+          <h1 id="challenge-title">Solve 3 puzzles.<br /><em>Unlock the present.</em></h1>
+          <p class="intro">Complete Sudoku boards before the birthday countdown ends. Start with any difficulty.</p>
+        </div>
+
+        <div class="countdown-card">
+          <div class="countdown-heading">
+            <div>
+              <span>TIME LEFT</span>
+              <strong id="deadline-date">Next birthday</strong>
+            </div>
+            <span aria-hidden="true">🎂</span>
+          </div>
+          <div class="countdown" aria-label="Time until birthday" aria-live="polite">
+            <div><strong id="days">000</strong><span>days</span></div>
+            <div><strong id="hours">00</strong><span>hours</span></div>
+            <div><strong id="minutes">00</strong><span>min</span></div>
+            <div><strong id="seconds">00</strong><span>sec</span></div>
           </div>
         </div>
 
-        <div class="countdown" aria-label="Time until birthday" aria-live="polite">
-          <div><strong id="days">000</strong><span>days</span></div>
-          <span aria-hidden="true">:</span>
-          <div><strong id="hours">00</strong><span>hours</span></div>
-          <span aria-hidden="true">:</span>
-          <div><strong id="minutes">00</strong><span>min</span></div>
-          <span aria-hidden="true">:</span>
-          <div><strong id="seconds">00</strong><span>sec</span></div>
-        </div>
-
-        <div class="gift-meter">
-          <div class="gift-line">
-            <span id="gift-icon" aria-hidden="true">🎁</span>
+        <div class="reward-card">
+          <div class="reward-heading">
+            <span class="gift-icon" id="gift-icon" aria-hidden="true">🎁</span>
             <div>
               <strong id="gift-status">Gift locked</strong>
               <span id="gift-progress-label">0 of 3 puzzles cleared</span>
             </div>
           </div>
+          <div class="reward-steps" aria-hidden="true">
+            <span data-reward-step="1">1</span>
+            <span data-reward-step="2">2</span>
+            <span data-reward-step="3">3</span>
+          </div>
           <div class="progress-track" aria-hidden="true"><span id="gift-progress-bar"></span></div>
         </div>
+
+        <div class="quick-stats" aria-label="Game statistics">
+          <div><strong id="cleared-count">0</strong><span>cleared</span></div>
+          <div><strong id="score">0</strong><span>points</span></div>
+          <div><strong id="best-streak">0</strong><span>best streak</span></div>
+        </div>
       </section>
 
-      <section class="game-card" aria-labelledby="game-title">
-        <div class="game-top">
+      <section class="game-panel" aria-labelledby="game-title">
+        <div class="game-heading">
           <div>
-            <p class="label">PUZZLE <span id="puzzle-number">01</span></p>
-            <h2 id="game-title">Complete the grid</h2>
+            <p class="eyebrow">PUZZLE <span id="puzzle-number">01</span></p>
+            <h2 id="game-title">Your next step: pick an empty square</h2>
           </div>
-          <div class="puzzle-options">
-            <label for="difficulty">Level</label>
-            <select id="difficulty">
-              <option value="easy">Easy</option>
-              <option value="medium" selected>Medium</option>
-              <option value="hard">Hard</option>
-            </select>
-            <button id="new-game" type="button">New puzzle</button>
-          </div>
+          <strong class="timer" id="puzzle-time" aria-label="Puzzle time">00:00</strong>
         </div>
 
-        <div class="play-area">
-          <div class="sudoku-board" id="sudoku-board" role="grid" aria-label="Sudoku puzzle"></div>
-
-          <div class="number-pad" aria-label="Number pad">
-            <button type="button" data-number="1">1</button>
-            <button type="button" data-number="2">2</button>
-            <button type="button" data-number="3">3</button>
-            <button type="button" data-number="4">4</button>
-            <button type="button" data-number="5">5</button>
-            <button type="button" data-number="6">6</button>
-            <button type="button" data-number="7">7</button>
-            <button type="button" data-number="8">8</button>
-            <button type="button" data-number="9">9</button>
-          </div>
-
-          <p class="game-message" id="game-message" role="status" aria-live="polite">Select an empty square, then choose a number.</p>
-
-          <div class="game-actions">
-            <button type="button" id="erase-button"><span aria-hidden="true">⌫</span> Erase</button>
-            <button type="button" id="hint-button"><span aria-hidden="true">✦</span> Hint <small id="hints-left">3 left</small></button>
-            <button class="check-button" id="check-button" type="button">Check puzzle</button>
-          </div>
+        <div class="game-options">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+          <button id="new-game" type="button">New puzzle</button>
         </div>
 
-        <div class="stats" aria-label="Game statistics">
-          <div><span>Cleared</span><strong id="cleared-count">0</strong></div>
-          <div><span>Score</span><strong id="score">0</strong></div>
-          <div><span>Time</span><strong id="puzzle-time">00:00</strong></div>
-          <div><span>Best streak</span><strong id="best-streak">0</strong></div>
+        <div class="sudoku-board" id="sudoku-board" role="grid" aria-label="Sudoku puzzle">
+          <button class="cell" type="button" data-index="0" aria-label="Row 1, column 1, empty"></button>
+          <button class="cell" type="button" data-index="1" aria-label="Row 1, column 2, empty"></button>
+          <button class="cell" type="button" data-index="2" aria-label="Row 1, column 3, empty"></button>
+          <button class="cell given" type="button" data-index="3" aria-label="Row 1, column 4, 2">2</button>
+          <button class="cell given" type="button" data-index="4" aria-label="Row 1, column 5, 6">6</button>
+          <button class="cell" type="button" data-index="5" aria-label="Row 1, column 6, empty"></button>
+          <button class="cell given" type="button" data-index="6" aria-label="Row 1, column 7, 7">7</button>
+          <button class="cell" type="button" data-index="7" aria-label="Row 1, column 8, empty"></button>
+          <button class="cell given" type="button" data-index="8" aria-label="Row 1, column 9, 1">1</button>
+          <button class="cell given" type="button" data-index="9" aria-label="Row 2, column 1, 6">6</button>
+          <button class="cell given" type="button" data-index="10" aria-label="Row 2, column 2, 8">8</button>
+          <button class="cell" type="button" data-index="11" aria-label="Row 2, column 3, empty"></button>
+          <button class="cell" type="button" data-index="12" aria-label="Row 2, column 4, empty"></button>
+          <button class="cell given" type="button" data-index="13" aria-label="Row 2, column 5, 7">7</button>
+          <button class="cell" type="button" data-index="14" aria-label="Row 2, column 6, empty"></button>
+          <button class="cell" type="button" data-index="15" aria-label="Row 2, column 7, empty"></button>
+          <button class="cell given" type="button" data-index="16" aria-label="Row 2, column 8, 9">9</button>
+          <button class="cell" type="button" data-index="17" aria-label="Row 2, column 9, empty"></button>
+          <button class="cell given" type="button" data-index="18" aria-label="Row 3, column 1, 1">1</button>
+          <button class="cell given" type="button" data-index="19" aria-label="Row 3, column 2, 9">9</button>
+          <button class="cell" type="button" data-index="20" aria-label="Row 3, column 3, empty"></button>
+          <button class="cell" type="button" data-index="21" aria-label="Row 3, column 4, empty"></button>
+          <button class="cell" type="button" data-index="22" aria-label="Row 3, column 5, empty"></button>
+          <button class="cell given" type="button" data-index="23" aria-label="Row 3, column 6, 4">4</button>
+          <button class="cell given" type="button" data-index="24" aria-label="Row 3, column 7, 5">5</button>
+          <button class="cell" type="button" data-index="25" aria-label="Row 3, column 8, empty"></button>
+          <button class="cell" type="button" data-index="26" aria-label="Row 3, column 9, empty"></button>
+          <button class="cell given" type="button" data-index="27" aria-label="Row 4, column 1, 8">8</button>
+          <button class="cell given" type="button" data-index="28" aria-label="Row 4, column 2, 2">2</button>
+          <button class="cell" type="button" data-index="29" aria-label="Row 4, column 3, empty"></button>
+          <button class="cell given" type="button" data-index="30" aria-label="Row 4, column 4, 1">1</button>
+          <button class="cell" type="button" data-index="31" aria-label="Row 4, column 5, empty"></button>
+          <button class="cell" type="button" data-index="32" aria-label="Row 4, column 6, empty"></button>
+          <button class="cell" type="button" data-index="33" aria-label="Row 4, column 7, empty"></button>
+          <button class="cell given" type="button" data-index="34" aria-label="Row 4, column 8, 4">4</button>
+          <button class="cell" type="button" data-index="35" aria-label="Row 4, column 9, empty"></button>
+          <button class="cell" type="button" data-index="36" aria-label="Row 5, column 1, empty"></button>
+          <button class="cell" type="button" data-index="37" aria-label="Row 5, column 2, empty"></button>
+          <button class="cell given" type="button" data-index="38" aria-label="Row 5, column 3, 4">4</button>
+          <button class="cell given" type="button" data-index="39" aria-label="Row 5, column 4, 6">6</button>
+          <button class="cell" type="button" data-index="40" aria-label="Row 5, column 5, empty"></button>
+          <button class="cell given" type="button" data-index="41" aria-label="Row 5, column 6, 2">2</button>
+          <button class="cell given" type="button" data-index="42" aria-label="Row 5, column 7, 9">9</button>
+          <button class="cell" type="button" data-index="43" aria-label="Row 5, column 8, empty"></button>
+          <button class="cell" type="button" data-index="44" aria-label="Row 5, column 9, empty"></button>
+          <button class="cell" type="button" data-index="45" aria-label="Row 6, column 1, empty"></button>
+          <button class="cell given" type="button" data-index="46" aria-label="Row 6, column 2, 5">5</button>
+          <button class="cell" type="button" data-index="47" aria-label="Row 6, column 3, empty"></button>
+          <button class="cell" type="button" data-index="48" aria-label="Row 6, column 4, empty"></button>
+          <button class="cell" type="button" data-index="49" aria-label="Row 6, column 5, empty"></button>
+          <button class="cell given" type="button" data-index="50" aria-label="Row 6, column 6, 3">3</button>
+          <button class="cell" type="button" data-index="51" aria-label="Row 6, column 7, empty"></button>
+          <button class="cell given" type="button" data-index="52" aria-label="Row 6, column 8, 2">2</button>
+          <button class="cell given" type="button" data-index="53" aria-label="Row 6, column 9, 8">8</button>
+          <button class="cell" type="button" data-index="54" aria-label="Row 7, column 1, empty"></button>
+          <button class="cell" type="button" data-index="55" aria-label="Row 7, column 2, empty"></button>
+          <button class="cell given" type="button" data-index="56" aria-label="Row 7, column 3, 9">9</button>
+          <button class="cell given" type="button" data-index="57" aria-label="Row 7, column 4, 3">3</button>
+          <button class="cell" type="button" data-index="58" aria-label="Row 7, column 5, empty"></button>
+          <button class="cell" type="button" data-index="59" aria-label="Row 7, column 6, empty"></button>
+          <button class="cell" type="button" data-index="60" aria-label="Row 7, column 7, empty"></button>
+          <button class="cell given" type="button" data-index="61" aria-label="Row 7, column 8, 7">7</button>
+          <button class="cell given" type="button" data-index="62" aria-label="Row 7, column 9, 4">4</button>
+          <button class="cell" type="button" data-index="63" aria-label="Row 8, column 1, empty"></button>
+          <button class="cell given" type="button" data-index="64" aria-label="Row 8, column 2, 4">4</button>
+          <button class="cell" type="button" data-index="65" aria-label="Row 8, column 3, empty"></button>
+          <button class="cell" type="button" data-index="66" aria-label="Row 8, column 4, empty"></button>
+          <button class="cell given" type="button" data-index="67" aria-label="Row 8, column 5, 5">5</button>
+          <button class="cell" type="button" data-index="68" aria-label="Row 8, column 6, empty"></button>
+          <button class="cell" type="button" data-index="69" aria-label="Row 8, column 7, empty"></button>
+          <button class="cell given" type="button" data-index="70" aria-label="Row 8, column 8, 3">3</button>
+          <button class="cell given" type="button" data-index="71" aria-label="Row 8, column 9, 6">6</button>
+          <button class="cell given" type="button" data-index="72" aria-label="Row 9, column 1, 7">7</button>
+          <button class="cell" type="button" data-index="73" aria-label="Row 9, column 2, empty"></button>
+          <button class="cell given" type="button" data-index="74" aria-label="Row 9, column 3, 3">3</button>
+          <button class="cell" type="button" data-index="75" aria-label="Row 9, column 4, empty"></button>
+          <button class="cell given" type="button" data-index="76" aria-label="Row 9, column 5, 1">1</button>
+          <button class="cell given" type="button" data-index="77" aria-label="Row 9, column 6, 8">8</button>
+          <button class="cell" type="button" data-index="78" aria-label="Row 9, column 7, empty"></button>
+          <button class="cell" type="button" data-index="79" aria-label="Row 9, column 8, empty"></button>
+          <button class="cell" type="button" data-index="80" aria-label="Row 9, column 9, empty"></button>
+        </div>
+
+        <div class="number-pad" aria-label="Number pad">
+          <button type="button" data-number="1">1</button><button type="button" data-number="2">2</button>
+          <button type="button" data-number="3">3</button><button type="button" data-number="4">4</button>
+          <button type="button" data-number="5">5</button><button type="button" data-number="6">6</button>
+          <button type="button" data-number="7">7</button><button type="button" data-number="8">8</button>
+          <button type="button" data-number="9">9</button>
+        </div>
+
+        <p class="game-message" id="game-message" role="status" aria-live="polite">Select an empty square, then choose a number.</p>
+
+        <div class="game-actions">
+          <button type="button" id="erase-button">Erase</button>
+          <button type="button" id="hint-button">Hint <small id="hints-left">3 left</small></button>
+          <button class="check-button" id="check-button" type="button">Check puzzle</button>
         </div>
       </section>
-
-      <div class="page-actions">
-        <button id="share-button" type="button">Copy score</button>
-        <button id="reset-progress" type="button">Reset progress</button>
-      </div>
     </main>
+
+    <footer>
+      <button id="share-button" type="button">Copy score</button>
+      <button id="reset-progress" type="button">Reset progress</button>
+    </footer>
 
     <dialog id="settings-dialog" class="modal">
       <form method="dialog" class="modal-card" id="birthday-form">
         <button class="modal-close" id="close-settings" type="button" aria-label="Close birthday settings">×</button>
         <span class="modal-icon" aria-hidden="true">🎂</span>
-        <p class="label">BIRTHDAY SETTINGS</p>
-        <h2>Set up the challenge</h2>
-        <p>Add a name and birthday. The details stay in this browser.</p>
-        <label for="name">Name or nickname</label>
-        <input id="name" name="name" maxlength="40" placeholder="Puzzle star" autocomplete="name" />
+        <p class="eyebrow">BIRTHDAY DATE</p>
+        <h2>When is the birthday?</h2>
+        <p>The date stays only in this browser.</p>
         <label for="birthday">Birthday</label>
         <input id="birthday" name="birthday" type="date" required />
-        <button class="modal-primary" value="default">Save</button>
+        <button class="modal-primary" value="default">Save date</button>
       </form>
     </dialog>
 
@@ -125,9 +208,9 @@
       <div class="modal-card win-card">
         <button class="modal-close" id="close-win" type="button" aria-label="Close celebration">×</button>
         <div class="gift" aria-hidden="true">🎁</div>
-        <p class="label">GIFT UNLOCKED</p>
-        <h2>You did it!</h2>
-        <p id="win-message">Happy birthday! Three puzzles cleared and one gift earned.</p>
+        <p class="eyebrow">CHALLENGE COMPLETE</p>
+        <h2>The present is unlocked!</h2>
+        <p id="win-message">Three Sudoku victories and one very well-earned birthday present.</p>
         <div class="win-stats">
           <span><strong id="win-cleared">3</strong> puzzles</span>
           <span><strong id="win-score">0</strong> points</span>
@@ -137,6 +220,6 @@
     </dialog>
 
     <canvas id="confetti" aria-hidden="true"></canvas>
-    <script src="script.js" defer></script>
+    <script src="script.js?v=3" defer></script>
   </body>
 </html>

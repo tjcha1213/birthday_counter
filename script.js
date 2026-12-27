@@ -19,7 +19,7 @@ const PUZZLES = {
   },
 };
 
-const defaultProfile = { name: "Puzzle star", birthday: "1995-01-01" };
+const defaultProfile = { birthday: "1995-01-01" };
 const defaultProgress = { cleared: 0, score: 0, streak: 0, bestStreak: 0, giftSeen: false };
 
 const $ = (selector) => document.querySelector(selector);
@@ -54,7 +54,11 @@ function readStorage(key, fallback) {
 }
 
 function saveProgress() {
-  localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+  } catch {
+    // The game still works when browser storage is unavailable.
+  }
 }
 
 function shuffledPuzzle(level) {
@@ -241,10 +245,8 @@ function updateStats() {
   $("#gift-status").textContent = progress.cleared >= 3 ? "Gift unlocked!" : "Gift locked";
   $("#gift-icon").textContent = progress.cleared >= 3 ? "🎉" : "🎁";
 
-  $$(".mission-card li").forEach((item) => {
-    const step = Number(item.dataset.step);
-    item.classList.toggle("complete", progress.cleared >= step);
-    item.classList.toggle("active", progress.cleared + 1 === step);
+  $$('[data-reward-step]').forEach((item) => {
+    item.classList.toggle("complete", progress.cleared >= Number(item.dataset.rewardStep));
   });
 }
 
@@ -257,7 +259,8 @@ function tickTimer() {
 }
 
 function nextBirthday(dateString) {
-  const [year, month, day] = dateString.split("-").map(Number);
+  const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(dateString || "") ? dateString : defaultProfile.birthday;
+  const [year, month, day] = safeDate.split("-").map(Number);
   const now = new Date();
   let targetYear = now.getFullYear();
   const build = (candidateYear) => {
@@ -280,12 +283,10 @@ function updateCountdown() {
   $("#hours").textContent = String(hours).padStart(2, "0");
   $("#minutes").textContent = String(minutes).padStart(2, "0");
   $("#seconds").textContent = String(seconds).padStart(2, "0");
-  $("#display-name").textContent = profile.name || defaultProfile.name;
   $("#deadline-date").textContent = target.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 }
 
 function showSettings() {
-  $("#name").value = profile.name === defaultProfile.name ? "" : profile.name;
   $("#birthday").value = profile.birthday;
   settingsDialog.showModal();
 }
@@ -294,8 +295,12 @@ function saveBirthday(event) {
   event.preventDefault();
   const birthday = $("#birthday").value;
   if (!birthday) return;
-  profile = { name: $("#name").value.trim() || defaultProfile.name, birthday };
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  profile = { birthday };
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  } catch {
+    // Keep the selected date for this session when storage is unavailable.
+  }
   settingsDialog.close();
   updateCountdown();
   launchConfetti(45);
@@ -304,7 +309,7 @@ function saveBirthday(event) {
 function showWin() {
   $("#win-cleared").textContent = progress.cleared;
   $("#win-score").textContent = progress.score.toLocaleString();
-  $("#win-message").textContent = `Happy birthday, ${profile.name}! Three Sudoku victories and one very well-earned gift.`;
+  $("#win-message").textContent = "Three Sudoku victories and one very well-earned birthday present.";
   winDialog.showModal();
 }
 
@@ -408,8 +413,6 @@ updateStats();
 startNewGame(false);
 timerId = setInterval(tickTimer, 1000);
 countdownId = setInterval(updateCountdown, 1000);
-
-if (!localStorage.getItem(PROFILE_KEY)) setTimeout(showSettings, 650);
 
 window.addEventListener("beforeunload", () => {
   clearInterval(timerId);
