@@ -3,192 +3,136 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#19172f" />
-    <meta
-      name="description"
-      content="A birthday Sudoku challenge: solve puzzles, race the birthday countdown, and unlock the present."
-    />
-    <title>Birthday Sudoku Challenge</title>
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Solve three Sudoku puzzles to unlock a birthday present." />
+    <title>Birthday Sudoku</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="#top" aria-label="Birthday Sudoku home">
-        <span class="brand-grid" aria-hidden="true">
-          <i>9</i><i>3</i><i>6</i><i>2</i>
-        </span>
+    <header class="topbar">
+      <a class="brand" href="#game" aria-label="Birthday Sudoku home">
+        <span class="brand-grid" aria-hidden="true"><i>9</i><i>3</i><i>6</i><i>2</i></span>
         <span>Birthday Sudoku</span>
       </a>
-      <div class="header-actions">
-        <span class="save-note">Progress saved on this device</span>
-        <button class="text-button" id="settings-button" type="button">Birthday settings</button>
-      </div>
+      <button class="settings-button" id="settings-button" type="button">Birthday settings</button>
     </header>
 
-    <main id="top">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow">THE BIRTHDAY PUZZLE QUEST</p>
-          <h1 id="hero-title">Solve your way<br />to the <em>present.</em></h1>
-          <p class="intro">
-            Clear as many Sudoku boards as you can before the birthday clock
-            runs out. Three wins unlock the gift. Every board after that earns
-            bragging rights.
-          </p>
-          <div class="hero-badges" aria-label="Game features">
-            <span>∞ puzzles</span>
-            <span>3 difficulties</span>
-            <span>1 mystery gift</span>
+    <main id="game">
+      <section class="birthday-status" aria-labelledby="birthday-heading">
+        <div class="birthday-copy">
+          <span class="birthday-emoji" aria-hidden="true">🎂</span>
+          <div>
+            <p class="label">BIRTHDAY COUNTDOWN</p>
+            <h1 id="birthday-heading"><span id="display-name">Puzzle star</span>’s birthday</h1>
+            <p class="date" id="deadline-date">Next birthday</p>
           </div>
         </div>
 
-        <aside class="deadline-card" aria-labelledby="deadline-title">
-          <div class="deadline-top">
+        <div class="countdown" aria-label="Time until birthday" aria-live="polite">
+          <div><strong id="days">000</strong><span>days</span></div>
+          <span aria-hidden="true">:</span>
+          <div><strong id="hours">00</strong><span>hours</span></div>
+          <span aria-hidden="true">:</span>
+          <div><strong id="minutes">00</strong><span>min</span></div>
+          <span aria-hidden="true">:</span>
+          <div><strong id="seconds">00</strong><span>sec</span></div>
+        </div>
+
+        <div class="gift-meter">
+          <div class="gift-line">
+            <span id="gift-icon" aria-hidden="true">🎁</span>
             <div>
-              <p class="eyebrow">TIME UNTIL THE BIG DAY</p>
-              <h2 id="deadline-title"><span id="display-name">Puzzle star</span>’s birthday</h2>
+              <strong id="gift-status">Gift locked</strong>
+              <span id="gift-progress-label">0 of 3 puzzles cleared</span>
             </div>
-            <span class="cake" aria-hidden="true">🎂</span>
           </div>
-          <div class="mini-countdown" aria-live="polite">
-            <div><strong id="days">000</strong><span>days</span></div>
-            <div><strong id="hours">00</strong><span>hrs</span></div>
-            <div><strong id="minutes">00</strong><span>min</span></div>
-            <div><strong id="seconds">00</strong><span>sec</span></div>
-          </div>
-          <p class="deadline-date" id="deadline-date">Next birthday</p>
-          <div class="gift-progress" aria-label="Gift unlock progress">
-            <div class="gift-progress-copy">
-              <span id="gift-icon" aria-hidden="true">🎁</span>
-              <div>
-                <strong id="gift-status">Gift locked</strong>
-                <span id="gift-progress-label">0 of 3 puzzles cleared</span>
-              </div>
-            </div>
-            <div class="progress-track" aria-hidden="true"><span id="gift-progress-bar"></span></div>
-          </div>
-        </aside>
+          <div class="progress-track" aria-hidden="true"><span id="gift-progress-bar"></span></div>
+        </div>
       </section>
 
-      <section class="game-shell" aria-labelledby="game-title">
-        <div class="game-heading">
+      <section class="game-card" aria-labelledby="game-title">
+        <div class="game-top">
           <div>
-            <p class="eyebrow">PUZZLE <span id="puzzle-number">01</span></p>
-            <h2 id="game-title">Fill every row, column, and box.</h2>
+            <p class="label">PUZZLE <span id="puzzle-number">01</span></p>
+            <h2 id="game-title">Complete the grid</h2>
           </div>
-          <div class="game-heading-actions">
-            <label for="difficulty">Difficulty</label>
+          <div class="puzzle-options">
+            <label for="difficulty">Level</label>
             <select id="difficulty">
               <option value="easy">Easy</option>
               <option value="medium" selected>Medium</option>
               <option value="hard">Hard</option>
             </select>
-            <button class="secondary-button" id="new-game" type="button">New puzzle</button>
+            <button id="new-game" type="button">New puzzle</button>
           </div>
         </div>
 
-        <div class="game-layout">
-          <div class="board-column">
-            <div class="sudoku-board" id="sudoku-board" role="grid" aria-label="Sudoku puzzle"></div>
-            <div class="number-pad" aria-label="Number pad">
-              <button type="button" data-number="1">1</button>
-              <button type="button" data-number="2">2</button>
-              <button type="button" data-number="3">3</button>
-              <button type="button" data-number="4">4</button>
-              <button type="button" data-number="5">5</button>
-              <button type="button" data-number="6">6</button>
-              <button type="button" data-number="7">7</button>
-              <button type="button" data-number="8">8</button>
-              <button type="button" data-number="9">9</button>
-            </div>
-            <p class="game-message" id="game-message" role="status" aria-live="polite">Choose a square and place a number.</p>
+        <div class="play-area">
+          <div class="sudoku-board" id="sudoku-board" role="grid" aria-label="Sudoku puzzle"></div>
+
+          <div class="number-pad" aria-label="Number pad">
+            <button type="button" data-number="1">1</button>
+            <button type="button" data-number="2">2</button>
+            <button type="button" data-number="3">3</button>
+            <button type="button" data-number="4">4</button>
+            <button type="button" data-number="5">5</button>
+            <button type="button" data-number="6">6</button>
+            <button type="button" data-number="7">7</button>
+            <button type="button" data-number="8">8</button>
+            <button type="button" data-number="9">9</button>
           </div>
 
-          <aside class="game-sidebar">
-            <div class="stat-grid">
-              <article>
-                <span>Cleared</span>
-                <strong id="cleared-count">0</strong>
-              </article>
-              <article>
-                <span>Score</span>
-                <strong id="score">0</strong>
-              </article>
-              <article>
-                <span>Puzzle time</span>
-                <strong id="puzzle-time">00:00</strong>
-              </article>
-              <article>
-                <span>Best streak</span>
-                <strong id="best-streak">0</strong>
-              </article>
-            </div>
+          <p class="game-message" id="game-message" role="status" aria-live="polite">Select an empty square, then choose a number.</p>
 
-            <div class="tool-panel">
-              <h3>Puzzle tools</h3>
-              <div class="tool-grid">
-                <button type="button" id="erase-button"><span aria-hidden="true">⌫</span>Erase</button>
-                <button type="button" id="hint-button"><span aria-hidden="true">✦</span>Hint <small id="hints-left">3 left</small></button>
-              </div>
-              <button class="primary-button" id="check-button" type="button">Check my board</button>
-            </div>
+          <div class="game-actions">
+            <button type="button" id="erase-button"><span aria-hidden="true">⌫</span> Erase</button>
+            <button type="button" id="hint-button"><span aria-hidden="true">✦</span> Hint <small id="hints-left">3 left</small></button>
+            <button class="check-button" id="check-button" type="button">Check puzzle</button>
+          </div>
+        </div>
 
-            <div class="mission-card">
-              <p class="eyebrow">YOUR MISSION</p>
-              <ol>
-                <li class="active" data-step="1"><span>1</span><div><strong>Warm up</strong><small>Clear one puzzle</small></div></li>
-                <li data-step="2"><span>2</span><div><strong>Wrap it up</strong><small>Clear two puzzles</small></div></li>
-                <li data-step="3"><span>3</span><div><strong>Unlock the gift</strong><small>Clear three puzzles</small></div></li>
-              </ol>
-            </div>
-          </aside>
+        <div class="stats" aria-label="Game statistics">
+          <div><span>Cleared</span><strong id="cleared-count">0</strong></div>
+          <div><span>Score</span><strong id="score">0</strong></div>
+          <div><span>Time</span><strong id="puzzle-time">00:00</strong></div>
+          <div><span>Best streak</span><strong id="best-streak">0</strong></div>
         </div>
       </section>
 
-      <section class="birthday-banner" aria-labelledby="banner-title">
-        <span class="banner-number" id="banner-score">000</span>
-        <div>
-          <p class="eyebrow">CURRENT SCORE</p>
-          <h2 id="banner-title">Every solved square gets the party closer.</h2>
-          <p>Stay sharp, trust the logic, and keep going after the present opens.</p>
-        </div>
-        <button class="outline-button" id="share-button" type="button">Copy challenge score</button>
-      </section>
+      <div class="page-actions">
+        <button id="share-button" type="button">Copy score</button>
+        <button id="reset-progress" type="button">Reset progress</button>
+      </div>
     </main>
 
-    <footer>
-      <p>Made with logic, cake, and unreasonable confidence in the number nine.</p>
-      <button id="reset-progress" type="button">Reset game progress</button>
-    </footer>
-
-    <dialog id="settings-dialog" class="modal settings-modal">
+    <dialog id="settings-dialog" class="modal">
       <form method="dialog" class="modal-card" id="birthday-form">
         <button class="modal-close" id="close-settings" type="button" aria-label="Close birthday settings">×</button>
         <span class="modal-icon" aria-hidden="true">🎂</span>
-        <p class="eyebrow">CUSTOMIZE THE CHALLENGE</p>
-        <h2>Whose birthday is it?</h2>
-        <p>Set the player and birthday once. It stays only in this browser.</p>
+        <p class="label">BIRTHDAY SETTINGS</p>
+        <h2>Set up the challenge</h2>
+        <p>Add a name and birthday. The details stay in this browser.</p>
         <label for="name">Name or nickname</label>
         <input id="name" name="name" maxlength="40" placeholder="Puzzle star" autocomplete="name" />
-        <label for="birthday">Date of birth</label>
+        <label for="birthday">Birthday</label>
         <input id="birthday" name="birthday" type="date" required />
-        <button class="primary-button" value="default">Save birthday</button>
+        <button class="modal-primary" value="default">Save</button>
       </form>
     </dialog>
 
-    <dialog id="win-dialog" class="modal win-modal">
-      <div class="modal-card gift-card">
-        <button class="modal-close" id="close-win" type="button" aria-label="Close gift celebration">×</button>
-        <div class="gift-burst" aria-hidden="true"><span>🎁</span></div>
-        <p class="eyebrow">MISSION COMPLETE</p>
-        <h2>The present is unlocked!</h2>
-        <p id="win-message">Happy birthday! Three Sudoku victories and one very well-earned gift.</p>
+    <dialog id="win-dialog" class="modal">
+      <div class="modal-card win-card">
+        <button class="modal-close" id="close-win" type="button" aria-label="Close celebration">×</button>
+        <div class="gift" aria-hidden="true">🎁</div>
+        <p class="label">GIFT UNLOCKED</p>
+        <h2>You did it!</h2>
+        <p id="win-message">Happy birthday! Three puzzles cleared and one gift earned.</p>
         <div class="win-stats">
-          <span><strong id="win-cleared">3</strong> cleared</span>
+          <span><strong id="win-cleared">3</strong> puzzles</span>
           <span><strong id="win-score">0</strong> points</span>
         </div>
-        <button class="primary-button" id="keep-playing" type="button">Keep the streak going</button>
+        <button class="modal-primary" id="keep-playing" type="button">Keep playing</button>
       </div>
     </dialog>
 

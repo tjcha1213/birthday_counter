@@ -86,7 +86,7 @@ function startNewGame(resetStreak = false) {
   startTime = Date.now();
   $("#hints-left").textContent = "3 left";
   $("#hint-button").disabled = false;
-  message.textContent = "Choose a square and place a number.";
+  message.textContent = "Select an empty square, then choose a number.";
   renderBoard();
   updateStats();
 }
@@ -233,7 +233,6 @@ function updateStats() {
   $("#cleared-count").textContent = progress.cleared;
   $("#score").textContent = progress.score.toLocaleString();
   $("#best-streak").textContent = progress.bestStreak;
-  $("#banner-score").textContent = String(progress.score).padStart(3, "0");
   $("#puzzle-number").textContent = String(progress.cleared + 1).padStart(2, "0");
 
   const giftProgress = Math.min(progress.cleared, 3);
@@ -317,7 +316,7 @@ async function copyScore() {
   } catch {
     $("#share-button").textContent = "Copy unavailable";
   }
-  setTimeout(() => { $("#share-button").textContent = "Copy challenge score"; }, 1800);
+  setTimeout(() => { $("#share-button").textContent = "Copy score"; }, 1800);
 }
 
 function resetProgress() {
