@@ -1,14 +1,14 @@
-# Birthday Counter
+# Birthday Sudoku
 
-A playful, responsive birthday countdown built with plain HTML, CSS, and JavaScript.
+A responsive birthday puzzle challenge built with plain HTML, CSS, and JavaScript.
 
 ## Features
 
-- Live days, hours, minutes, and seconds countdown
-- Name and birth-date personalization saved locally in the browser
-- Turning age, birthday-year progress, weekday, and lifetime-day insights
-- Three color themes, copyable countdown text, and confetti
-- Responsive and keyboard-accessible interface
+- Playable Sudoku boards in easy, medium, and hard modes
+- Score, puzzle timer, hints, streaks, and locally saved progress
+- Three-puzzle mission that unlocks a birthday-present celebration
+- Live birthday countdown with locally saved name and date settings
+- Keyboard controls, responsive layout, and reduced-motion support
 
 ## Run locally
 
@@ -16,4 +16,4 @@ A playful, responsive birthday countdown built with plain HTML, CSS, and JavaScr
 python3 -m http.server 4176
 ```
 
-Open `http://127.0.0.1:4176`.
+Open `http://localhost:4176`.

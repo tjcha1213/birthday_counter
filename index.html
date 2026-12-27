@@ -3,143 +3,196 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1b1838" />
+    <meta name="theme-color" content="#19172f" />
     <meta
       name="description"
-      content="A playful, live birthday countdown with age milestones and confetti."
+      content="A birthday Sudoku challenge: solve puzzles, race the birthday countdown, and unlock the present."
     />
-    <title>Birthday Counter</title>
+    <title>Birthday Sudoku Challenge</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <canvas id="confetti" aria-hidden="true"></canvas>
-
     <header class="site-header">
-      <a class="brand" href="#top" aria-label="Birthday Counter home">
-        <span class="brand-mark" aria-hidden="true">✦</span>
-        <span>Birthday Counter</span>
+      <a class="brand" href="#top" aria-label="Birthday Sudoku home">
+        <span class="brand-grid" aria-hidden="true">
+          <i>9</i><i>3</i><i>6</i><i>2</i>
+        </span>
+        <span>Birthday Sudoku</span>
       </a>
-      <div class="theme-picker" aria-label="Choose a color theme">
-        <button class="theme-dot berry active" data-theme="berry" aria-label="Berry theme" aria-pressed="true"></button>
-        <button class="theme-dot citrus" data-theme="citrus" aria-label="Citrus theme" aria-pressed="false"></button>
-        <button class="theme-dot ocean" data-theme="ocean" aria-label="Ocean theme" aria-pressed="false"></button>
+      <div class="header-actions">
+        <span class="save-note">Progress saved on this device</span>
+        <button class="text-button" id="settings-button" type="button">Birthday settings</button>
       </div>
     </header>
 
     <main id="top">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow">YOUR NEXT TRIP AROUND THE SUN</p>
-          <h1 id="hero-title">Make the wait<br /><em>worth celebrating.</em></h1>
+          <p class="eyebrow">THE BIRTHDAY PUZZLE QUEST</p>
+          <h1 id="hero-title">Solve your way<br />to the <em>present.</em></h1>
           <p class="intro">
-            Add a birthday and watch every second turn into a tiny celebration.
-            Your countdown stays on this device.
+            Clear as many Sudoku boards as you can before the birthday clock
+            runs out. Three wins unlock the gift. Every board after that earns
+            bragging rights.
           </p>
+          <div class="hero-badges" aria-label="Game features">
+            <span>∞ puzzles</span>
+            <span>3 difficulties</span>
+            <span>1 mystery gift</span>
+          </div>
         </div>
 
-        <form class="birthday-form" id="birthday-form">
-          <div class="form-heading">
-            <span aria-hidden="true">🎂</span>
+        <aside class="deadline-card" aria-labelledby="deadline-title">
+          <div class="deadline-top">
             <div>
-              <h2>Whose big day?</h2>
-              <p>Set it once. Come back whenever you need a little joy.</p>
+              <p class="eyebrow">TIME UNTIL THE BIG DAY</p>
+              <h2 id="deadline-title"><span id="display-name">Puzzle star</span>’s birthday</h2>
             </div>
+            <span class="cake" aria-hidden="true">🎂</span>
           </div>
-
-          <label for="name">Name or nickname</label>
-          <input id="name" name="name" maxlength="40" placeholder="Birthday star" autocomplete="name" />
-
-          <label for="birthday">Date of birth</label>
-          <input id="birthday" name="birthday" type="date" required />
-
-          <button class="primary-button" type="submit">Start the countdown</button>
-          <p class="privacy-note"><span aria-hidden="true">◌</span> Saved only in your browser</p>
-        </form>
+          <div class="mini-countdown" aria-live="polite">
+            <div><strong id="days">000</strong><span>days</span></div>
+            <div><strong id="hours">00</strong><span>hrs</span></div>
+            <div><strong id="minutes">00</strong><span>min</span></div>
+            <div><strong id="seconds">00</strong><span>sec</span></div>
+          </div>
+          <p class="deadline-date" id="deadline-date">Next birthday</p>
+          <div class="gift-progress" aria-label="Gift unlock progress">
+            <div class="gift-progress-copy">
+              <span id="gift-icon" aria-hidden="true">🎁</span>
+              <div>
+                <strong id="gift-status">Gift locked</strong>
+                <span id="gift-progress-label">0 of 3 puzzles cleared</span>
+              </div>
+            </div>
+            <div class="progress-track" aria-hidden="true"><span id="gift-progress-bar"></span></div>
+          </div>
+        </aside>
       </section>
 
-      <section class="countdown-section" id="countdown" aria-labelledby="countdown-title">
-        <div class="countdown-heading">
+      <section class="game-shell" aria-labelledby="game-title">
+        <div class="game-heading">
           <div>
-            <p class="eyebrow">THE MOMENT IS GETTING CLOSER</p>
-            <h2 id="countdown-title"><span id="display-name">Birthday star</span>’s countdown</h2>
+            <p class="eyebrow">PUZZLE <span id="puzzle-number">01</span></p>
+            <h2 id="game-title">Fill every row, column, and box.</h2>
           </div>
-          <div class="countdown-actions">
-            <button class="quiet-button" id="share-button" type="button">Copy countdown</button>
-            <button class="icon-button" id="celebrate-button" type="button" aria-label="Launch confetti" title="Launch confetti">✦</button>
+          <div class="game-heading-actions">
+            <label for="difficulty">Difficulty</label>
+            <select id="difficulty">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+            <button class="secondary-button" id="new-game" type="button">New puzzle</button>
           </div>
         </div>
 
-        <div class="countdown-grid" aria-live="polite" aria-atomic="true">
-          <article class="time-card featured">
-            <strong id="days">000</strong>
-            <span>days</span>
-          </article>
-          <article class="time-card">
-            <strong id="hours">00</strong>
-            <span>hours</span>
-          </article>
-          <article class="time-card">
-            <strong id="minutes">00</strong>
-            <span>minutes</span>
-          </article>
-          <article class="time-card">
-            <strong id="seconds">00</strong>
-            <span>seconds</span>
-          </article>
-        </div>
-
-        <p class="next-date" id="next-date">Next birthday date</p>
-        <p class="sr-only" id="live-status" aria-live="polite"></p>
-      </section>
-
-      <section class="insights" aria-label="Birthday insights">
-        <article class="insight-card age-card">
-          <span class="insight-icon" aria-hidden="true">☀</span>
-          <p>Turning</p>
-          <strong id="turning-age">—</strong>
-          <span id="age-note">years young</span>
-        </article>
-
-        <article class="insight-card progress-card">
-          <div class="progress-copy">
-            <span class="insight-icon" aria-hidden="true">◒</span>
-            <div>
-              <p>This birthday year</p>
-              <strong id="progress-label">0% complete</strong>
+        <div class="game-layout">
+          <div class="board-column">
+            <div class="sudoku-board" id="sudoku-board" role="grid" aria-label="Sudoku puzzle"></div>
+            <div class="number-pad" aria-label="Number pad">
+              <button type="button" data-number="1">1</button>
+              <button type="button" data-number="2">2</button>
+              <button type="button" data-number="3">3</button>
+              <button type="button" data-number="4">4</button>
+              <button type="button" data-number="5">5</button>
+              <button type="button" data-number="6">6</button>
+              <button type="button" data-number="7">7</button>
+              <button type="button" data-number="8">8</button>
+              <button type="button" data-number="9">9</button>
             </div>
+            <p class="game-message" id="game-message" role="status" aria-live="polite">Choose a square and place a number.</p>
           </div>
-          <div class="progress-track" aria-hidden="true">
-            <span id="progress-bar"></span>
-          </div>
-          <p id="progress-note">Every day counts.</p>
-        </article>
 
-        <article class="insight-card day-card">
-          <span class="insight-icon" aria-hidden="true">✿</span>
-          <p>The big day lands on</p>
-          <strong id="weekday">—</strong>
-          <span id="season-note">Save the date</span>
-        </article>
+          <aside class="game-sidebar">
+            <div class="stat-grid">
+              <article>
+                <span>Cleared</span>
+                <strong id="cleared-count">0</strong>
+              </article>
+              <article>
+                <span>Score</span>
+                <strong id="score">0</strong>
+              </article>
+              <article>
+                <span>Puzzle time</span>
+                <strong id="puzzle-time">00:00</strong>
+              </article>
+              <article>
+                <span>Best streak</span>
+                <strong id="best-streak">0</strong>
+              </article>
+            </div>
+
+            <div class="tool-panel">
+              <h3>Puzzle tools</h3>
+              <div class="tool-grid">
+                <button type="button" id="erase-button"><span aria-hidden="true">⌫</span>Erase</button>
+                <button type="button" id="hint-button"><span aria-hidden="true">✦</span>Hint <small id="hints-left">3 left</small></button>
+              </div>
+              <button class="primary-button" id="check-button" type="button">Check my board</button>
+            </div>
+
+            <div class="mission-card">
+              <p class="eyebrow">YOUR MISSION</p>
+              <ol>
+                <li class="active" data-step="1"><span>1</span><div><strong>Warm up</strong><small>Clear one puzzle</small></div></li>
+                <li data-step="2"><span>2</span><div><strong>Wrap it up</strong><small>Clear two puzzles</small></div></li>
+                <li data-step="3"><span>3</span><div><strong>Unlock the gift</strong><small>Clear three puzzles</small></div></li>
+              </ol>
+            </div>
+          </aside>
+        </div>
       </section>
 
-      <section class="milestone" aria-labelledby="milestone-title">
+      <section class="birthday-banner" aria-labelledby="banner-title">
+        <span class="banner-number" id="banner-score">000</span>
         <div>
-          <p class="eyebrow">A LITTLE PERSPECTIVE</p>
-          <h2 id="milestone-title">You’ve already made<br /><em id="lived-days">thousands of days</em> count.</h2>
+          <p class="eyebrow">CURRENT SCORE</p>
+          <h2 id="banner-title">Every solved square gets the party closer.</h2>
+          <p>Stay sharp, trust the logic, and keep going after the present opens.</p>
         </div>
-        <div class="milestone-note">
-          <span aria-hidden="true">↗</span>
-          <p id="milestone-copy">Add your birthday to uncover a fun life milestone.</p>
-        </div>
+        <button class="outline-button" id="share-button" type="button">Copy challenge score</button>
       </section>
     </main>
 
     <footer>
-      <p>Built for cake, candles, and good company.</p>
-      <button id="reset-button" type="button">Reset birthday</button>
+      <p>Made with logic, cake, and unreasonable confidence in the number nine.</p>
+      <button id="reset-progress" type="button">Reset game progress</button>
     </footer>
 
+    <dialog id="settings-dialog" class="modal settings-modal">
+      <form method="dialog" class="modal-card" id="birthday-form">
+        <button class="modal-close" id="close-settings" type="button" aria-label="Close birthday settings">×</button>
+        <span class="modal-icon" aria-hidden="true">🎂</span>
+        <p class="eyebrow">CUSTOMIZE THE CHALLENGE</p>
+        <h2>Whose birthday is it?</h2>
+        <p>Set the player and birthday once. It stays only in this browser.</p>
+        <label for="name">Name or nickname</label>
+        <input id="name" name="name" maxlength="40" placeholder="Puzzle star" autocomplete="name" />
+        <label for="birthday">Date of birth</label>
+        <input id="birthday" name="birthday" type="date" required />
+        <button class="primary-button" value="default">Save birthday</button>
+      </form>
+    </dialog>
+
+    <dialog id="win-dialog" class="modal win-modal">
+      <div class="modal-card gift-card">
+        <button class="modal-close" id="close-win" type="button" aria-label="Close gift celebration">×</button>
+        <div class="gift-burst" aria-hidden="true"><span>🎁</span></div>
+        <p class="eyebrow">MISSION COMPLETE</p>
+        <h2>The present is unlocked!</h2>
+        <p id="win-message">Happy birthday! Three Sudoku victories and one very well-earned gift.</p>
+        <div class="win-stats">
+          <span><strong id="win-cleared">3</strong> cleared</span>
+          <span><strong id="win-score">0</strong> points</span>
+        </div>
+        <button class="primary-button" id="keep-playing" type="button">Keep the streak going</button>
+      </div>
+    </dialog>
+
+    <canvas id="confetti" aria-hidden="true"></canvas>
     <script src="script.js" defer></script>
   </body>
 </html>

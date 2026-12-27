@@ -1,265 +1,418 @@
-const form = document.querySelector("#birthday-form");
-const nameInput = document.querySelector("#name");
-const birthdayInput = document.querySelector("#birthday");
-const displayName = document.querySelector("#display-name");
-const daysEl = document.querySelector("#days");
-const hoursEl = document.querySelector("#hours");
-const minutesEl = document.querySelector("#minutes");
-const secondsEl = document.querySelector("#seconds");
-const nextDateEl = document.querySelector("#next-date");
-const turningAgeEl = document.querySelector("#turning-age");
-const ageNoteEl = document.querySelector("#age-note");
-const weekdayEl = document.querySelector("#weekday");
-const seasonNoteEl = document.querySelector("#season-note");
-const progressLabel = document.querySelector("#progress-label");
-const progressBar = document.querySelector("#progress-bar");
-const progressNote = document.querySelector("#progress-note");
-const livedDaysEl = document.querySelector("#lived-days");
-const milestoneCopy = document.querySelector("#milestone-copy");
-const liveStatus = document.querySelector("#live-status");
-const shareButton = document.querySelector("#share-button");
-const celebrateButton = document.querySelector("#celebrate-button");
-const resetButton = document.querySelector("#reset-button");
-const canvas = document.querySelector("#confetti");
-const ctx = canvas.getContext("2d");
+const PROFILE_KEY = "birthday-counter-profile-v1";
+const PROGRESS_KEY = "birthday-sudoku-progress-v1";
 
-const STORAGE_KEY = "birthday-counter-profile-v1";
-const THEME_KEY = "birthday-counter-theme-v1";
-const DAY = 24 * 60 * 60 * 1000;
-let profile = { name: "Birthday star", birthday: "1995-01-01" };
-let confettiPieces = [];
-let confettiFrame = null;
+const PUZZLES = {
+  easy: {
+    puzzle: "530070000600195000098000060800060003400803001700020006060000280000419005000080079",
+    solution: "534678912672195348198342567859761423426853791713924856961537284287419635345286179",
+    points: 100,
+  },
+  medium: {
+    puzzle: "000260701680070090190004500820100040004602900050003028009300074040050036703018000",
+    solution: "435269781682571493197834562826195347374682915951743628519326874248957136763418259",
+    points: 175,
+  },
+  hard: {
+    puzzle: "000000907000420180000705026100904000050000040000507009920108000034059000507000000",
+    solution: "462831957795426183381795426173984265659312748248567319926178534834259671517643892",
+    points: 275,
+  },
+};
 
-function localDate(year, month, day) {
-  return new Date(year, month, day, 0, 0, 0, 0);
-}
+const defaultProfile = { name: "Puzzle star", birthday: "1995-01-01" };
+const defaultProgress = { cleared: 0, score: 0, streak: 0, bestStreak: 0, giftSeen: false };
 
-function nextBirthday(birth, now) {
-  const month = birth.getMonth();
-  const day = birth.getDate();
-  let year = now.getFullYear();
-  let candidate = localDate(year, month, day);
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-  if (month === 1 && day === 29) {
-    while (candidate.getMonth() !== 1 || candidate.getDate() !== 29 || candidate <= now) {
-      year += 1;
-      candidate = localDate(year, month, day);
-    }
-    return candidate;
+const board = $("#sudoku-board");
+const message = $("#game-message");
+const difficulty = $("#difficulty");
+const settingsDialog = $("#settings-dialog");
+const winDialog = $("#win-dialog");
+
+let profile = readStorage(PROFILE_KEY, defaultProfile);
+let progress = readStorage(PROGRESS_KEY, defaultProgress);
+let puzzle = "";
+let solution = "";
+let entries = Array(81).fill("");
+let selected = null;
+let hintsRemaining = 3;
+let mistakes = 0;
+let startTime = Date.now();
+let timerId;
+let countdownId;
+let completed = false;
+let confettiFrame;
+
+function readStorage(key, fallback) {
+  try {
+    return { ...fallback, ...JSON.parse(localStorage.getItem(key) || "{}") };
+  } catch {
+    return { ...fallback };
   }
-
-  if (candidate <= now) candidate = localDate(year + 1, month, day);
-  return candidate;
 }
 
-function previousBirthday(birth, upcoming) {
-  const month = birth.getMonth();
-  const day = birth.getDate();
-  let year = upcoming.getFullYear() - 1;
-  let candidate = localDate(year, month, day);
+function saveProgress() {
+  localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+}
 
-  if (month === 1 && day === 29) {
-    while (candidate.getMonth() !== 1 || candidate.getDate() !== 29) {
-      year -= 1;
-      candidate = localDate(year, month, day);
-    }
+function shuffledPuzzle(level) {
+  const base = PUZZLES[level];
+  const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+  const shuffled = [...digits];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  return candidate;
+  const map = Object.fromEntries(digits.map((digit, index) => [digit, shuffled[index]]));
+  const convert = (value) => [...value].map((digit) => (digit === "0" ? "0" : map[digit])).join("");
+  return { puzzle: convert(base.puzzle), solution: convert(base.solution) };
 }
 
-function parseBirthday(value) {
-  const [year, month, day] = value.split("-").map(Number);
-  return localDate(year, month - 1, day);
+function startNewGame(resetStreak = false) {
+  if (resetStreak && entries.some(Boolean) && !completed) {
+    progress.streak = 0;
+    saveProgress();
+  }
+  const next = shuffledPuzzle(difficulty.value);
+  puzzle = next.puzzle;
+  solution = next.solution;
+  entries = [...puzzle].map((digit) => (digit === "0" ? "" : digit));
+  selected = null;
+  hintsRemaining = 3;
+  mistakes = 0;
+  completed = false;
+  startTime = Date.now();
+  $("#hints-left").textContent = "3 left";
+  $("#hint-button").disabled = false;
+  message.textContent = "Choose a square and place a number.";
+  renderBoard();
+  updateStats();
 }
 
-function seasonFor(month) {
-  if ([11, 0, 1].includes(month)) return "A winter celebration";
-  if ([2, 3, 4].includes(month)) return "A spring celebration";
-  if ([5, 6, 7].includes(month)) return "A summer celebration";
-  return "An autumn celebration";
+function renderBoard() {
+  board.replaceChildren();
+  entries.forEach((value, index) => {
+    const cell = document.createElement("button");
+    const row = Math.floor(index / 9) + 1;
+    const column = (index % 9) + 1;
+    cell.type = "button";
+    cell.className = "cell";
+    cell.dataset.index = index;
+    cell.textContent = value;
+    cell.setAttribute("role", "gridcell");
+    cell.setAttribute("aria-label", `Row ${row}, column ${column}${value ? `, ${value}` : ", empty"}`);
+    cell.setAttribute("aria-selected", String(index === selected));
+    if (puzzle[index] !== "0") {
+      cell.classList.add("given");
+      cell.setAttribute("aria-readonly", "true");
+    } else if (value) {
+      cell.classList.add("entered");
+    }
+    cell.addEventListener("click", () => selectCell(index));
+    board.append(cell);
+  });
+  updateHighlights();
 }
 
-function plural(value, word) {
-  return `${value} ${word}${value === 1 ? "" : "s"}`;
+function selectCell(index) {
+  selected = index;
+  updateHighlights();
+}
+
+function isPeer(a, b) {
+  const rowA = Math.floor(a / 9);
+  const rowB = Math.floor(b / 9);
+  const colA = a % 9;
+  const colB = b % 9;
+  return rowA === rowB || colA === colB || (Math.floor(rowA / 3) === Math.floor(rowB / 3) && Math.floor(colA / 3) === Math.floor(colB / 3));
+}
+
+function updateHighlights() {
+  const selectedValue = selected === null ? "" : entries[selected];
+  $$(".cell").forEach((cell, index) => {
+    cell.classList.toggle("selected", index === selected);
+    cell.classList.toggle("peer", selected !== null && index !== selected && isPeer(index, selected));
+    cell.classList.toggle("same-number", Boolean(selectedValue) && index !== selected && entries[index] === selectedValue);
+    cell.setAttribute("aria-selected", String(index === selected));
+  });
+}
+
+function placeNumber(number) {
+  if (completed) return;
+  if (selected === null || puzzle[selected] !== "0") {
+    message.textContent = "Choose an empty square first.";
+    return;
+  }
+  const cell = board.children[selected];
+  if (solution[selected] !== String(number)) {
+    mistakes += 1;
+    progress.score = Math.max(0, progress.score - 2);
+    saveProgress();
+    updateStats();
+    cell.classList.add("conflict");
+    message.textContent = "Not quite — that number breaks the puzzle. Try another.";
+    setTimeout(() => cell.classList.remove("conflict"), 450);
+    return;
+  }
+  entries[selected] = String(number);
+  cell.textContent = number;
+  cell.classList.add("entered", "correct");
+  cell.setAttribute("aria-label", `${cell.getAttribute("aria-label").replace(", empty", "")}, ${number}`);
+  message.textContent = "Nice placement. Keep the logic flowing.";
+  updateHighlights();
+  if (entries.every(Boolean)) completePuzzle();
+}
+
+function eraseSelected() {
+  if (selected === null || puzzle[selected] !== "0" || completed) {
+    message.textContent = "Select one of your filled squares to erase it.";
+    return;
+  }
+  entries[selected] = "";
+  const cell = board.children[selected];
+  cell.textContent = "";
+  cell.classList.remove("entered", "correct", "conflict");
+  message.textContent = "Square cleared.";
+  updateHighlights();
+}
+
+function useHint() {
+  if (completed || hintsRemaining <= 0) return;
+  let target = selected !== null && puzzle[selected] === "0" && !entries[selected] ? selected : null;
+  if (target === null) {
+    const blanks = entries.map((value, index) => (!value && puzzle[index] === "0" ? index : null)).filter((index) => index !== null);
+    target = blanks[Math.floor(Math.random() * blanks.length)];
+  }
+  if (target === undefined || target === null) return;
+  selected = target;
+  entries[target] = solution[target];
+  hintsRemaining -= 1;
+  renderBoard();
+  board.children[target].classList.add("correct");
+  $("#hints-left").textContent = `${hintsRemaining} left`;
+  $("#hint-button").disabled = hintsRemaining === 0;
+  message.textContent = "A birthday hint landed in the highlighted square.";
+  if (entries.every(Boolean)) completePuzzle();
+}
+
+function checkBoard() {
+  if (completed) return;
+  const remaining = entries.filter((value) => !value).length;
+  if (remaining === 0) completePuzzle();
+  else message.textContent = `${remaining} square${remaining === 1 ? "" : "s"} left. Everything placed so far is correct.`;
+}
+
+function completePuzzle() {
+  if (completed) return;
+  completed = true;
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const base = PUZZLES[difficulty.value].points;
+  const bonus = Math.max(0, 120 - elapsed) + hintsRemaining * 10;
+  const earned = Math.max(25, base + bonus - mistakes * 5);
+  progress.cleared += 1;
+  progress.streak += 1;
+  progress.bestStreak = Math.max(progress.bestStreak, progress.streak);
+  progress.score += earned;
+  saveProgress();
+  $$(".cell").forEach((cell) => cell.classList.add("solved"));
+  message.textContent = `Puzzle cleared! +${earned} points. The present is closer.`;
+  updateStats();
+  launchConfetti(progress.cleared >= 3 ? 170 : 85);
+  if (progress.cleared >= 3 && !progress.giftSeen) {
+    progress.giftSeen = true;
+    saveProgress();
+    setTimeout(showWin, 650);
+  } else {
+    setTimeout(() => startNewGame(false), 1600);
+  }
+}
+
+function updateStats() {
+  $("#cleared-count").textContent = progress.cleared;
+  $("#score").textContent = progress.score.toLocaleString();
+  $("#best-streak").textContent = progress.bestStreak;
+  $("#banner-score").textContent = String(progress.score).padStart(3, "0");
+  $("#puzzle-number").textContent = String(progress.cleared + 1).padStart(2, "0");
+
+  const giftProgress = Math.min(progress.cleared, 3);
+  $("#gift-progress-label").textContent = `${giftProgress} of 3 puzzles cleared`;
+  $("#gift-progress-bar").style.width = `${(giftProgress / 3) * 100}%`;
+  $("#gift-status").textContent = progress.cleared >= 3 ? "Gift unlocked!" : "Gift locked";
+  $("#gift-icon").textContent = progress.cleared >= 3 ? "🎉" : "🎁";
+
+  $$(".mission-card li").forEach((item) => {
+    const step = Number(item.dataset.step);
+    item.classList.toggle("complete", progress.cleared >= step);
+    item.classList.toggle("active", progress.cleared + 1 === step);
+  });
+}
+
+function tickTimer() {
+  if (completed) return;
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const minutes = String(Math.floor(elapsed / 60)).padStart(2, "0");
+  const seconds = String(elapsed % 60).padStart(2, "0");
+  $("#puzzle-time").textContent = `${minutes}:${seconds}`;
+}
+
+function nextBirthday(dateString) {
+  const [year, month, day] = dateString.split("-").map(Number);
+  const now = new Date();
+  let targetYear = now.getFullYear();
+  const build = (candidateYear) => {
+    if (month === 2 && day === 29 && new Date(candidateYear, 1, 29).getMonth() !== 1) return new Date(candidateYear, 1, 28, 23, 59, 59);
+    return new Date(candidateYear, month - 1, day, 0, 0, 0);
+  };
+  let target = build(targetYear);
+  if (target.getTime() <= now.getTime()) target = build(++targetYear);
+  return { target, birthYear: year };
 }
 
 function updateCountdown() {
-  const now = new Date();
-  const birth = parseBirthday(profile.birthday);
-  const today = localDate(now.getFullYear(), now.getMonth(), now.getDate());
-  const isBirthday = today.getMonth() === birth.getMonth() && today.getDate() === birth.getDate();
-  const upcoming = isBirthday ? today : nextBirthday(birth, now);
-  const difference = Math.max(0, upcoming.getTime() - now.getTime());
-  const days = Math.floor(difference / DAY);
-  const hours = Math.floor((difference % DAY) / (60 * 60 * 1000));
-  const minutes = Math.floor((difference % (60 * 60 * 1000)) / (60 * 1000));
-  const seconds = Math.floor((difference % (60 * 1000)) / 1000);
-  const turningAge = upcoming.getFullYear() - birth.getFullYear();
-  const previous = previousBirthday(birth, upcoming);
-  const progress = Math.min(100, Math.max(0, ((now - previous) / (upcoming - previous)) * 100));
-  const livedDays = Math.floor((today - birth) / DAY);
-
-  displayName.textContent = profile.name;
-  daysEl.textContent = String(days).padStart(3, "0");
-  hoursEl.textContent = String(hours).padStart(2, "0");
-  minutesEl.textContent = String(minutes).padStart(2, "0");
-  secondsEl.textContent = String(seconds).padStart(2, "0");
-  turningAgeEl.textContent = turningAge > 0 ? turningAge.toLocaleString() : "New!";
-  ageNoteEl.textContent = turningAge > 0 ? "years young" : "first birthday";
-  weekdayEl.textContent = upcoming.toLocaleDateString(undefined, { weekday: "long" });
-  seasonNoteEl.textContent = seasonFor(upcoming.getMonth());
-  progressLabel.textContent = `${Math.round(progress)}% complete`;
-  progressBar.style.width = `${progress}%`;
-  progressNote.textContent = `${Math.max(0, days)} days remain in this trip around the sun.`;
-  livedDaysEl.textContent = livedDays > 0 ? `${livedDays.toLocaleString()} days` : "today";
-  milestoneCopy.textContent = livedDays > 0
-    ? `That’s about ${Math.floor(livedDays / 7).toLocaleString()} weeks of stories, surprises, and ordinary moments worth keeping.`
-    : "A brand-new story is just beginning.";
-
-  const dateText = upcoming.toLocaleDateString(undefined, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-  nextDateEl.textContent = isBirthday ? `Happy birthday, ${profile.name}! Today is the day.` : `Next celebration: ${dateText}`;
-  document.body.classList.toggle("birthday-mode", isBirthday);
-  liveStatus.textContent = `${plural(days, "day")}, ${plural(hours, "hour")}, ${plural(minutes, "minute")}, and ${plural(seconds, "second")} until ${profile.name}'s birthday.`;
+  const { target } = nextBirthday(profile.birthday);
+  const difference = Math.max(0, target.getTime() - Date.now());
+  const days = Math.floor(difference / 86400000);
+  const hours = Math.floor((difference / 3600000) % 24);
+  const minutes = Math.floor((difference / 60000) % 60);
+  const seconds = Math.floor((difference / 1000) % 60);
+  $("#days").textContent = String(days).padStart(3, "0");
+  $("#hours").textContent = String(hours).padStart(2, "0");
+  $("#minutes").textContent = String(minutes).padStart(2, "0");
+  $("#seconds").textContent = String(seconds).padStart(2, "0");
+  $("#display-name").textContent = profile.name || defaultProfile.name;
+  $("#deadline-date").textContent = target.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 }
 
-function saveProfile(nextProfile, shouldCelebrate = true) {
-  profile = nextProfile;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
-  updateCountdown();
-  if (shouldCelebrate) launchConfetti(150);
+function showSettings() {
+  $("#name").value = profile.name === defaultProfile.name ? "" : profile.name;
+  $("#birthday").value = profile.birthday;
+  settingsDialog.showModal();
 }
 
-form.addEventListener("submit", (event) => {
+function saveBirthday(event) {
   event.preventDefault();
-  if (!birthdayInput.value) return;
-  const birthday = parseBirthday(birthdayInput.value);
-  if (birthday > new Date()) {
-    birthdayInput.setCustomValidity("Birthday cannot be in the future.");
-    birthdayInput.reportValidity();
-    return;
-  }
-  birthdayInput.setCustomValidity("");
-  saveProfile({
-    name: nameInput.value.trim() || "Birthday star",
-    birthday: birthdayInput.value,
-  });
-  document.querySelector("#countdown").scrollIntoView({ behavior: "smooth", block: "center" });
-});
+  const birthday = $("#birthday").value;
+  if (!birthday) return;
+  profile = { name: $("#name").value.trim() || defaultProfile.name, birthday };
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  settingsDialog.close();
+  updateCountdown();
+  launchConfetti(45);
+}
 
-birthdayInput.addEventListener("input", () => birthdayInput.setCustomValidity(""));
+function showWin() {
+  $("#win-cleared").textContent = progress.cleared;
+  $("#win-score").textContent = progress.score.toLocaleString();
+  $("#win-message").textContent = `Happy birthday, ${profile.name}! Three Sudoku victories and one very well-earned gift.`;
+  winDialog.showModal();
+}
 
-document.querySelectorAll(".theme-dot").forEach((button) => {
-  button.addEventListener("click", () => {
-    const theme = button.dataset.theme;
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem(THEME_KEY, theme);
-    document.querySelectorAll(".theme-dot").forEach((dot) => {
-      const active = dot === button;
-      dot.classList.toggle("active", active);
-      dot.setAttribute("aria-pressed", String(active));
-    });
-  });
-});
-
-shareButton.addEventListener("click", async () => {
-  const text = `${displayName.textContent}'s birthday is in ${daysEl.textContent} days, ${hoursEl.textContent} hours, ${minutesEl.textContent} minutes, and ${secondsEl.textContent} seconds!`;
+async function copyScore() {
+  const text = `I cleared ${progress.cleared} Birthday Sudoku puzzle${progress.cleared === 1 ? "" : "s"} and scored ${progress.score.toLocaleString()} points! Can you beat me? ${location.href}`;
   try {
     await navigator.clipboard.writeText(text);
-    shareButton.textContent = "Copied!";
+    $("#share-button").textContent = "Score copied!";
   } catch {
-    shareButton.textContent = "Copy unavailable";
+    $("#share-button").textContent = "Copy unavailable";
   }
-  window.setTimeout(() => (shareButton.textContent = "Copy countdown"), 1800);
-});
-
-celebrateButton.addEventListener("click", () => launchConfetti(180));
-
-resetButton.addEventListener("click", () => {
-  localStorage.removeItem(STORAGE_KEY);
-  profile = { name: "Birthday star", birthday: "1995-01-01" };
-  nameInput.value = "";
-  birthdayInput.value = "";
-  updateCountdown();
-  form.scrollIntoView({ behavior: "smooth", block: "center" });
-  nameInput.focus({ preventScroll: true });
-});
-
-function resizeCanvas() {
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = window.innerWidth * ratio;
-  canvas.height = window.innerHeight * ratio;
-  canvas.style.width = `${window.innerWidth}px`;
-  canvas.style.height = `${window.innerHeight}px`;
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  setTimeout(() => { $("#share-button").textContent = "Copy challenge score"; }, 1800);
 }
 
-function launchConfetti(count) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  resizeCanvas();
-  const colors = ["#ff5f6d", "#ffcc5c", "#80d6cf", "#ffffff", "#8f72d8"];
-  confettiPieces.push(...Array.from({ length: count }, () => ({
-    x: window.innerWidth * (0.2 + Math.random() * 0.6),
-    y: window.innerHeight * 0.2,
-    vx: (Math.random() - 0.5) * 13,
-    vy: -4 - Math.random() * 9,
-    gravity: 0.16 + Math.random() * 0.12,
-    rotation: Math.random() * Math.PI,
-    spin: (Math.random() - 0.5) * 0.3,
+function resetProgress() {
+  if (!confirm("Reset every solved puzzle, score, and streak on this device?")) return;
+  progress = { ...defaultProgress };
+  saveProgress();
+  startNewGame(false);
+  updateStats();
+}
+
+function moveSelection(key) {
+  if (selected === null) selected = 0;
+  const row = Math.floor(selected / 9);
+  const col = selected % 9;
+  if (key === "ArrowUp") selected = ((row + 8) % 9) * 9 + col;
+  if (key === "ArrowDown") selected = ((row + 1) % 9) * 9 + col;
+  if (key === "ArrowLeft") selected = row * 9 + ((col + 8) % 9);
+  if (key === "ArrowRight") selected = row * 9 + ((col + 1) % 9);
+  updateHighlights();
+  board.children[selected]?.focus();
+}
+
+function launchConfetti(count = 100) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  cancelAnimationFrame(confettiFrame);
+  const canvas = $("#confetti");
+  const context = canvas.getContext("2d");
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = innerWidth * ratio;
+  canvas.height = innerHeight * ratio;
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const colors = ["#ef5f55", "#f7c85b", "#8ac9b5", "#8c83c6", "#ffffff"];
+  const pieces = Array.from({ length: count }, () => ({
+    x: Math.random() * innerWidth,
+    y: -20 - Math.random() * innerHeight * 0.35,
     size: 5 + Math.random() * 8,
+    speed: 2 + Math.random() * 4,
+    sway: Math.random() * 2 - 1,
+    rotation: Math.random() * Math.PI,
+    spin: Math.random() * 0.2 - 0.1,
     color: colors[Math.floor(Math.random() * colors.length)],
-    life: 120 + Math.random() * 80,
-  })));
-  if (!confettiFrame) confettiFrame = requestAnimationFrame(drawConfetti);
-}
-
-function drawConfetti() {
-  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  confettiPieces = confettiPieces.filter((piece) => piece.life > 0 && piece.y < window.innerHeight + 30);
-  confettiPieces.forEach((piece) => {
-    piece.vy += piece.gravity;
-    piece.x += piece.vx;
-    piece.y += piece.vy;
-    piece.rotation += piece.spin;
-    piece.life -= 1;
-    ctx.save();
-    ctx.translate(piece.x, piece.y);
-    ctx.rotate(piece.rotation);
-    ctx.globalAlpha = Math.min(1, piece.life / 30);
-    ctx.fillStyle = piece.color;
-    ctx.fillRect(-piece.size / 2, -piece.size / 3, piece.size, piece.size * 0.65);
-    ctx.restore();
-  });
-  if (confettiPieces.length) confettiFrame = requestAnimationFrame(drawConfetti);
-  else {
-    confettiFrame = null;
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  }));
+  const started = performance.now();
+  function draw(now) {
+    context.clearRect(0, 0, innerWidth, innerHeight);
+    pieces.forEach((piece) => {
+      piece.y += piece.speed;
+      piece.x += Math.sin(piece.y / 35) * piece.sway;
+      piece.rotation += piece.spin;
+      context.save();
+      context.translate(piece.x, piece.y);
+      context.rotate(piece.rotation);
+      context.fillStyle = piece.color;
+      context.fillRect(-piece.size / 2, -piece.size / 4, piece.size, piece.size / 2);
+      context.restore();
+    });
+    if (now - started < 4200 && pieces.some((piece) => piece.y < innerHeight + 30)) confettiFrame = requestAnimationFrame(draw);
+    else context.clearRect(0, 0, innerWidth, innerHeight);
   }
+  confettiFrame = requestAnimationFrame(draw);
 }
 
-function load() {
-  const savedTheme = localStorage.getItem(THEME_KEY) || "berry";
-  const themeButton = document.querySelector(`[data-theme="${savedTheme}"]`) || document.querySelector('[data-theme="berry"]');
-  themeButton.click();
+$$('[data-number]').forEach((button) => button.addEventListener("click", () => placeNumber(button.dataset.number)));
+$("#erase-button").addEventListener("click", eraseSelected);
+$("#hint-button").addEventListener("click", useHint);
+$("#check-button").addEventListener("click", checkBoard);
+$("#new-game").addEventListener("click", () => startNewGame(true));
+difficulty.addEventListener("change", () => startNewGame(true));
+$("#settings-button").addEventListener("click", showSettings);
+$("#close-settings").addEventListener("click", () => settingsDialog.close());
+$("#birthday-form").addEventListener("submit", saveBirthday);
+$("#share-button").addEventListener("click", copyScore);
+$("#reset-progress").addEventListener("click", resetProgress);
+$("#close-win").addEventListener("click", () => { winDialog.close(); startNewGame(false); });
+$("#keep-playing").addEventListener("click", () => { winDialog.close(); startNewGame(false); });
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved?.birthday && /^\d{4}-\d{2}-\d{2}$/.test(saved.birthday)) {
-      profile = { name: saved.name || "Birthday star", birthday: saved.birthday };
-      nameInput.value = saved.name || "";
-      birthdayInput.value = saved.birthday;
-    }
-  } catch {
-    localStorage.removeItem(STORAGE_KEY);
+document.addEventListener("keydown", (event) => {
+  if (settingsDialog.open || winDialog.open) return;
+  if (/^[1-9]$/.test(event.key)) placeNumber(event.key);
+  else if (event.key === "Backspace" || event.key === "Delete" || event.key === "0") eraseSelected();
+  else if (event.key.startsWith("Arrow")) {
+    event.preventDefault();
+    moveSelection(event.key);
   }
-  birthdayInput.max = new Date().toISOString().slice(0, 10);
-  updateCountdown();
-  window.setInterval(updateCountdown, 1000);
-}
+});
 
-window.addEventListener("resize", resizeCanvas);
-load();
+updateCountdown();
+updateStats();
+startNewGame(false);
+timerId = setInterval(tickTimer, 1000);
+countdownId = setInterval(updateCountdown, 1000);
+
+if (!localStorage.getItem(PROFILE_KEY)) setTimeout(showSettings, 650);
+
+window.addEventListener("beforeunload", () => {
+  clearInterval(timerId);
+  clearInterval(countdownId);
+});
