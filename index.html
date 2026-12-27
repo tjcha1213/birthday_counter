@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1b1838" />
+    <meta
+      name="description"
+      content="A playful, live birthday countdown with age milestones and confetti."
+    />
+    <title>Birthday Counter</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Birthday Counter home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>Birthday Counter</span>
+      </a>
+      <div class="theme-picker" aria-label="Choose a color theme">
+        <button class="theme-dot berry active" data-theme="berry" aria-label="Berry theme" aria-pressed="true"></button>
+        <button class="theme-dot citrus" data-theme="citrus" aria-label="Citrus theme" aria-pressed="false"></button>
+        <button class="theme-dot ocean" data-theme="ocean" aria-label="Ocean theme" aria-pressed="false"></button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">YOUR NEXT TRIP AROUND THE SUN</p>
+          <h1 id="hero-title">Make the wait<br /><em>worth celebrating.</em></h1>
+          <p class="intro">
+            Add a birthday and watch every second turn into a tiny celebration.
+            Your countdown stays on this device.
+          </p>
+        </div>
+
+        <form class="birthday-form" id="birthday-form">
+          <div class="form-heading">
+            <span aria-hidden="true">🎂</span>
+            <div>
+              <h2>Whose big day?</h2>
+              <p>Set it once. Come back whenever you need a little joy.</p>
+            </div>
+          </div>
+
+          <label for="name">Name or nickname</label>
+          <input id="name" name="name" maxlength="40" placeholder="Birthday star" autocomplete="name" />
+
+          <label for="birthday">Date of birth</label>
+          <input id="birthday" name="birthday" type="date" required />
+
+          <button class="primary-button" type="submit">Start the countdown</button>
+          <p class="privacy-note"><span aria-hidden="true">◌</span> Saved only in your browser</p>
+        </form>
+      </section>
+
+      <section class="countdown-section" id="countdown" aria-labelledby="countdown-title">
+        <div class="countdown-heading">
+          <div>
+            <p class="eyebrow">THE MOMENT IS GETTING CLOSER</p>
+            <h2 id="countdown-title"><span id="display-name">Birthday star</span>’s countdown</h2>
+          </div>
+          <div class="countdown-actions">
+            <button class="quiet-button" id="share-button" type="button">Copy countdown</button>
+            <button class="icon-button" id="celebrate-button" type="button" aria-label="Launch confetti" title="Launch confetti">✦</button>
+          </div>
+        </div>
+
+        <div class="countdown-grid" aria-live="polite" aria-atomic="true">
+          <article class="time-card featured">
+            <strong id="days">000</strong>
+            <span>days</span>
+          </article>
+          <article class="time-card">
+            <strong id="hours">00</strong>
+            <span>hours</span>
+          </article>
+          <article class="time-card">
+            <strong id="minutes">00</strong>
+            <span>minutes</span>
+          </article>
+          <article class="time-card">
+            <strong id="seconds">00</strong>
+            <span>seconds</span>
+          </article>
+        </div>
+
+        <p class="next-date" id="next-date">Next birthday date</p>
+        <p class="sr-only" id="live-status" aria-live="polite"></p>
+      </section>
+
+      <section class="insights" aria-label="Birthday insights">
+        <article class="insight-card age-card">
+          <span class="insight-icon" aria-hidden="true">☀</span>
+          <p>Turning</p>
+          <strong id="turning-age">—</strong>
+          <span id="age-note">years young</span>
+        </article>
+
+        <article class="insight-card progress-card">
+          <div class="progress-copy">
+            <span class="insight-icon" aria-hidden="true">◒</span>
+            <div>
+              <p>This birthday year</p>
+              <strong id="progress-label">0% complete</strong>
+            </div>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <span id="progress-bar"></span>
+          </div>
+          <p id="progress-note">Every day counts.</p>
+        </article>
+
+        <article class="insight-card day-card">
+          <span class="insight-icon" aria-hidden="true">✿</span>
+          <p>The big day lands on</p>
+          <strong id="weekday">—</strong>
+          <span id="season-note">Save the date</span>
+        </article>
+      </section>
+
+      <section class="milestone" aria-labelledby="milestone-title">
+        <div>
+          <p class="eyebrow">A LITTLE PERSPECTIVE</p>
+          <h2 id="milestone-title">You’ve already made<br /><em id="lived-days">thousands of days</em> count.</h2>
+        </div>
+        <div class="milestone-note">
+          <span aria-hidden="true">↗</span>
+          <p id="milestone-copy">Add your birthday to uncover a fun life milestone.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Built for cake, candles, and good company.</p>
+      <button id="reset-button" type="button">Reset birthday</button>
+    </footer>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
