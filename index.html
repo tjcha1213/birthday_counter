@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#17182b" />
+    <meta name="theme-color" content="#f7f7f5" />
     <meta name="description" content="Play endless Sudoku puzzles and earn one birthday token for every win." />
     <title>Birthday Sudoku</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -19,20 +19,13 @@
     </header>
 
     <main id="game">
-      <section class="challenge-panel" aria-labelledby="challenge-title">
-        <div>
-          <p class="eyebrow">THE BIRTHDAY CHALLENGE</p>
-          <h1 id="challenge-title">Solve puzzles.<br /><em>Earn birthday tokens.</em></h1>
-          <p class="intro">Every completed Sudoku earns 1 token. Keep playing as long as you like—new boards never run out.</p>
-        </div>
-
+      <section class="status-panel" aria-label="Birthday challenge status">
         <div class="countdown-card">
           <div class="countdown-heading">
             <div>
-              <span>TIME LEFT</span>
+              <span>Birthday</span>
               <strong id="deadline-date">Next birthday</strong>
             </div>
-            <span aria-hidden="true">🎂</span>
           </div>
           <div class="countdown" aria-label="Time until birthday" aria-live="polite">
             <div><strong id="days">000</strong><span>days</span></div>
@@ -50,11 +43,6 @@
               <span id="gift-progress-label">0 of 3 tokens earned</span>
             </div>
           </div>
-          <div class="reward-steps" aria-hidden="true">
-            <span data-reward-step="1">1</span>
-            <span data-reward-step="2">2</span>
-            <span data-reward-step="3">3</span>
-          </div>
           <div class="progress-track" aria-hidden="true"><span id="gift-progress-bar"></span></div>
         </div>
 
@@ -62,7 +50,7 @@
           <div class="token-stat"><strong id="token-count">0</strong><span>tokens</span></div>
           <div><strong id="cleared-count">0</strong><span>puzzles</span></div>
           <div><strong id="score">0</strong><span>points</span></div>
-          <div><strong id="best-streak">0</strong><span>best streak</span></div>
+          <div><strong id="best-streak">0</strong><span>streak</span></div>
         </div>
       </section>
 
@@ -70,7 +58,7 @@
         <div class="game-heading">
           <div>
             <p class="eyebrow">PUZZLE <span id="puzzle-number">01</span></p>
-            <h2 id="game-title">Tap a square. Type a number.</h2>
+            <h1 id="game-title">Sudoku</h1>
           </div>
           <strong class="timer" id="puzzle-time" aria-label="Puzzle time">00:00</strong>
         </div>
