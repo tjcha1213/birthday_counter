@@ -20,7 +20,7 @@ const PUZZLES = {
 };
 
 const defaultProfile = { birthday: "1995-01-01" };
-const defaultProgress = { cleared: 0, score: 0, streak: 0, bestStreak: 0, giftSeen: false };
+const defaultProgress = { tokens: 0, cleared: 0, score: 0, streak: 0, bestStreak: 0, giftSeen: false };
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -33,6 +33,13 @@ const winDialog = $("#win-dialog");
 
 let profile = readStorage(PROFILE_KEY, defaultProfile);
 let progress = readStorage(PROGRESS_KEY, defaultProgress);
+try {
+  const savedProgress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
+  if (!Object.hasOwn(savedProgress, "tokens")) progress.tokens = Number(progress.cleared) || 0;
+} catch {
+  progress.tokens = Number(progress.tokens) || 0;
+}
+progress.tokens = Number(progress.tokens) || 0;
 let puzzle = "";
 let solution = "";
 let entries = Array(81).fill("");
@@ -64,14 +71,24 @@ function saveProgress() {
 function shuffledPuzzle(level) {
   const base = PUZZLES[level];
   const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
-  const shuffled = [...digits];
-  for (let i = shuffled.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  const map = Object.fromEntries(digits.map((digit, index) => [digit, shuffled[index]]));
-  const convert = (value) => [...value].map((digit) => (digit === "0" ? "0" : map[digit])).join("");
-  return { puzzle: convert(base.puzzle), solution: convert(base.solution) };
+  const shuffle = (values) => {
+    const result = [...values];
+    for (let i = result.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  };
+  const shuffledDigits = shuffle(digits);
+  const rowOrder = shuffle([0, 1, 2]).flatMap((band) => shuffle([0, 1, 2]).map((row) => band * 3 + row));
+  const columnOrder = shuffle([0, 1, 2]).flatMap((stack) => shuffle([0, 1, 2]).map((column) => stack * 3 + column));
+  const transpose = Math.random() > 0.5;
+  const map = Object.fromEntries(digits.map((digit, index) => [digit, shuffledDigits[index]]));
+  const transform = (value) => rowOrder.flatMap((row) => columnOrder.map((column) => {
+    const digit = value[transpose ? column * 9 + row : row * 9 + column];
+    return digit === "0" ? "0" : map[digit];
+  })).join("");
+  return { puzzle: transform(base.puzzle), solution: transform(base.solution) };
 }
 
 function startNewGame(resetStreak = false) {
@@ -215,16 +232,17 @@ function completePuzzle() {
   const base = PUZZLES[difficulty.value].points;
   const bonus = Math.max(0, 120 - elapsed) + hintsRemaining * 10;
   const earned = Math.max(25, base + bonus - mistakes * 5);
+  progress.tokens += 1;
   progress.cleared += 1;
   progress.streak += 1;
   progress.bestStreak = Math.max(progress.bestStreak, progress.streak);
   progress.score += earned;
   saveProgress();
   $$(".cell").forEach((cell) => cell.classList.add("solved"));
-  message.textContent = `Puzzle cleared! +${earned} points. The present is closer.`;
+  message.textContent = `Puzzle cleared! +1 token and +${earned} points. Loading the next board…`;
   updateStats();
-  launchConfetti(progress.cleared >= 3 ? 170 : 85);
-  if (progress.cleared >= 3 && !progress.giftSeen) {
+  launchConfetti(progress.tokens >= 3 ? 170 : 85);
+  if (progress.tokens >= 3 && !progress.giftSeen) {
     progress.giftSeen = true;
     saveProgress();
     setTimeout(showWin, 650);
@@ -234,19 +252,20 @@ function completePuzzle() {
 }
 
 function updateStats() {
+  $("#token-count").textContent = progress.tokens;
   $("#cleared-count").textContent = progress.cleared;
   $("#score").textContent = progress.score.toLocaleString();
   $("#best-streak").textContent = progress.bestStreak;
   $("#puzzle-number").textContent = String(progress.cleared + 1).padStart(2, "0");
 
-  const giftProgress = Math.min(progress.cleared, 3);
-  $("#gift-progress-label").textContent = `${giftProgress} of 3 puzzles cleared`;
+  const giftProgress = Math.min(progress.tokens, 3);
+  $("#gift-progress-label").textContent = `${giftProgress} of 3 tokens earned`;
   $("#gift-progress-bar").style.width = `${(giftProgress / 3) * 100}%`;
-  $("#gift-status").textContent = progress.cleared >= 3 ? "Gift unlocked!" : "Gift locked";
-  $("#gift-icon").textContent = progress.cleared >= 3 ? "🎉" : "🎁";
+  $("#gift-status").textContent = progress.tokens >= 3 ? "Gift unlocked!" : `${3 - giftProgress} token${3 - giftProgress === 1 ? "" : "s"} to the gift`;
+  $("#gift-icon").textContent = progress.tokens >= 3 ? "🎉" : "🎁";
 
   $$('[data-reward-step]').forEach((item) => {
-    item.classList.toggle("complete", progress.cleared >= Number(item.dataset.rewardStep));
+    item.classList.toggle("complete", progress.tokens >= Number(item.dataset.rewardStep));
   });
 }
 
@@ -307,14 +326,14 @@ function saveBirthday(event) {
 }
 
 function showWin() {
-  $("#win-cleared").textContent = progress.cleared;
+  $("#win-cleared").textContent = progress.tokens;
   $("#win-score").textContent = progress.score.toLocaleString();
-  $("#win-message").textContent = "Three Sudoku victories and one very well-earned birthday present.";
+  $("#win-message").textContent = "Three tokens earned and one very well-deserved birthday present unlocked.";
   winDialog.showModal();
 }
 
 async function copyScore() {
-  const text = `I cleared ${progress.cleared} Birthday Sudoku puzzle${progress.cleared === 1 ? "" : "s"} and scored ${progress.score.toLocaleString()} points! Can you beat me? ${location.href}`;
+  const text = `I earned ${progress.tokens} Birthday Sudoku token${progress.tokens === 1 ? "" : "s"} by clearing ${progress.cleared} puzzle${progress.cleared === 1 ? "" : "s"}! Can you beat me? ${location.href}`;
   try {
     await navigator.clipboard.writeText(text);
     $("#share-button").textContent = "Score copied!";
@@ -325,7 +344,7 @@ async function copyScore() {
 }
 
 function resetProgress() {
-  if (!confirm("Reset every solved puzzle, score, and streak on this device?")) return;
+  if (!confirm("Reset every token, solved puzzle, score, and streak on this device?")) return;
   progress = { ...defaultProgress };
   saveProgress();
   startNewGame(false);

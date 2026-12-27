@@ -142,11 +142,13 @@ h1 em { color: var(--gold); font-weight: inherit; }
 .reward-steps span.complete { border-color: var(--gold); color: var(--ink); background: var(--gold); }
 .progress-track { height: 7px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.12); }
 .progress-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--gold); transition: width .35s ease; }
-.quick-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.quick-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .quick-stats div { padding: 12px 7px; border-radius: 10px; text-align: center; background: rgba(255,255,255,.06); }
+.quick-stats .token-stat { color: var(--ink); background: var(--gold); }
 .quick-stats strong, .quick-stats span { display: block; }
 .quick-stats strong { font: 750 1.1rem ui-monospace, monospace; }
 .quick-stats span { margin-top: 4px; color: rgba(255,255,255,.5); font-size: .66rem; }
+.quick-stats .token-stat span { color: rgba(23,24,43,.65); }
 
 .game-panel {
   padding: 28px;

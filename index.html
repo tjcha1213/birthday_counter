@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#17182b" />
-    <meta name="description" content="Clear three Sudoku puzzles before the birthday to unlock the present." />
+    <meta name="description" content="Play endless Sudoku puzzles and earn one birthday token for every win." />
     <title>Birthday Sudoku</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
@@ -22,8 +22,8 @@
       <section class="challenge-panel" aria-labelledby="challenge-title">
         <div>
           <p class="eyebrow">THE BIRTHDAY CHALLENGE</p>
-          <h1 id="challenge-title">Solve 3 puzzles.<br /><em>Unlock the present.</em></h1>
-          <p class="intro">Complete Sudoku boards before the birthday countdown ends. Start with any difficulty.</p>
+          <h1 id="challenge-title">Solve puzzles.<br /><em>Earn birthday tokens.</em></h1>
+          <p class="intro">Every completed Sudoku earns 1 token. Keep playing as long as you like—new boards never run out.</p>
         </div>
 
         <div class="countdown-card">
@@ -46,8 +46,8 @@
           <div class="reward-heading">
             <span class="gift-icon" id="gift-icon" aria-hidden="true">🎁</span>
             <div>
-              <strong id="gift-status">Gift locked</strong>
-              <span id="gift-progress-label">0 of 3 puzzles cleared</span>
+              <strong id="gift-status">3 tokens unlock the gift</strong>
+              <span id="gift-progress-label">0 of 3 tokens earned</span>
             </div>
           </div>
           <div class="reward-steps" aria-hidden="true">
@@ -59,7 +59,8 @@
         </div>
 
         <div class="quick-stats" aria-label="Game statistics">
-          <div><strong id="cleared-count">0</strong><span>cleared</span></div>
+          <div class="token-stat"><strong id="token-count">0</strong><span>tokens</span></div>
+          <div><strong id="cleared-count">0</strong><span>puzzles</span></div>
           <div><strong id="score">0</strong><span>points</span></div>
           <div><strong id="best-streak">0</strong><span>best streak</span></div>
         </div>
@@ -210,9 +211,9 @@
         <div class="gift" aria-hidden="true">🎁</div>
         <p class="eyebrow">CHALLENGE COMPLETE</p>
         <h2>The present is unlocked!</h2>
-        <p id="win-message">Three Sudoku victories and one very well-earned birthday present.</p>
+        <p id="win-message">Three tokens earned and one very well-deserved birthday present unlocked.</p>
         <div class="win-stats">
-          <span><strong id="win-cleared">3</strong> puzzles</span>
+          <span><strong id="win-cleared">3</strong> tokens</span>
           <span><strong id="win-score">0</strong> points</span>
         </div>
         <button class="modal-primary" id="keep-playing" type="button">Keep playing</button>
@@ -220,6 +221,6 @@
     </dialog>
 
     <canvas id="confetti" aria-hidden="true"></canvas>
-    <script src="script.js?v=3" defer></script>
+    <script src="script.js?v=4" defer></script>
   </body>
 </html>
