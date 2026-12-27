@@ -107,7 +107,7 @@ function startNewGame(resetStreak = false) {
   startTime = Date.now();
   $("#hints-left").textContent = "3 left";
   $("#hint-button").disabled = false;
-  message.textContent = "Select an empty square, then choose a number.";
+  message.textContent = "Type 1–9, use your phone keypad, or tap a number below.";
   renderBoard();
   updateStats();
 }
@@ -115,23 +115,35 @@ function startNewGame(resetStreak = false) {
 function renderBoard() {
   board.replaceChildren();
   entries.forEach((value, index) => {
-    const cell = document.createElement("button");
+    const cell = document.createElement("input");
     const row = Math.floor(index / 9) + 1;
     const column = (index % 9) + 1;
-    cell.type = "button";
+    cell.type = "text";
+    cell.inputMode = "numeric";
+    cell.pattern = "[1-9]*";
+    cell.maxLength = 1;
+    cell.autocomplete = "off";
+    cell.spellcheck = false;
     cell.className = "cell";
     cell.dataset.index = index;
-    cell.textContent = value;
+    cell.value = value;
     cell.setAttribute("role", "gridcell");
     cell.setAttribute("aria-label", `Row ${row}, column ${column}${value ? `, ${value}` : ", empty"}`);
     cell.setAttribute("aria-selected", String(index === selected));
     if (puzzle[index] !== "0") {
       cell.classList.add("given");
-      cell.setAttribute("aria-readonly", "true");
+      cell.readOnly = true;
     } else if (value) {
       cell.classList.add("entered");
     }
+    cell.addEventListener("focus", () => selectCell(index));
     cell.addEventListener("click", () => selectCell(index));
+    cell.addEventListener("input", (event) => {
+      selected = index;
+      const digit = event.target.value.replace(/[^1-9]/g, "").slice(-1);
+      if (digit) placeNumber(digit);
+      else eraseSelected();
+    });
     board.append(cell);
   });
   updateHighlights();
@@ -172,13 +184,14 @@ function placeNumber(number) {
     progress.score = Math.max(0, progress.score - 2);
     saveProgress();
     updateStats();
+    cell.value = entries[selected];
     cell.classList.add("conflict");
     message.textContent = "Not quite — that number breaks the puzzle. Try another.";
     setTimeout(() => cell.classList.remove("conflict"), 450);
     return;
   }
   entries[selected] = String(number);
-  cell.textContent = number;
+  cell.value = number;
   cell.classList.add("entered", "correct");
   cell.setAttribute("aria-label", `${cell.getAttribute("aria-label").replace(", empty", "")}, ${number}`);
   message.textContent = "Nice placement. Keep the logic flowing.";
@@ -193,7 +206,7 @@ function eraseSelected() {
   }
   entries[selected] = "";
   const cell = board.children[selected];
-  cell.textContent = "";
+  cell.value = "";
   cell.classList.remove("entered", "correct", "conflict");
   message.textContent = "Square cleared.";
   updateHighlights();
@@ -419,6 +432,13 @@ $("#keep-playing").addEventListener("click", () => { winDialog.close(); startNew
 
 document.addEventListener("keydown", (event) => {
   if (settingsDialog.open || winDialog.open) return;
+  if (event.target?.matches?.(".cell")) {
+    if (event.key.startsWith("Arrow")) {
+      event.preventDefault();
+      moveSelection(event.key);
+    }
+    return;
+  }
   if (/^[1-9]$/.test(event.key)) placeNumber(event.key);
   else if (event.key === "Backspace" || event.key === "Delete" || event.key === "0") eraseSelected();
   else if (event.key.startsWith("Arrow")) {

@@ -202,10 +202,14 @@ h1 em { color: var(--gold); font-weight: inherit; }
   font-size: clamp(1rem, 2.4vw, 1.6rem);
   font-weight: 650;
   line-height: 1;
+  text-align: center;
+  caret-color: var(--blue);
+  appearance: none;
 }
 .cell:nth-child(3n):not(:nth-child(9n)) { border-right: 2px solid var(--ink); }
 .cell:nth-child(n+19):nth-child(-n+27), .cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid var(--ink); }
 .cell.given { color: #45475b; background: #eef0f6; font-weight: 820; }
+.cell.given { cursor: default; caret-color: transparent; }
 .cell:not(.given):hover { background: #fff6d2; }
 .cell.peer { background: #f5f6fa; }
 .cell.same-number { background: var(--mint); }
