@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f7f7f5" />
-    <meta name="description" content="Play endless Sudoku puzzles and earn one birthday token for every win." />
+    <meta name="description" content="Solve Sudoku puzzles, reveal the birthday code, and unlock the gift." />
     <title>Birthday Sudoku</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
@@ -39,8 +39,8 @@
           <div class="reward-heading">
             <span class="gift-icon" id="gift-icon" aria-hidden="true">🎁</span>
             <div>
-              <strong id="gift-status">3 tokens unlock the gift</strong>
-              <span id="gift-progress-label">0 of 3 tokens earned</span>
+              <strong id="gift-status">Reveal the gift code</strong>
+              <span id="gift-progress-label">0 of 4 code pieces found</span>
             </div>
           </div>
           <div class="progress-track" aria-hidden="true"><span id="gift-progress-bar"></span></div>
@@ -52,6 +52,26 @@
           <div><strong id="score">0</strong><span>points</span></div>
           <div><strong id="best-streak">0</strong><span>streak</span></div>
         </div>
+      </section>
+
+      <section class="code-panel" aria-labelledby="code-title">
+        <div class="code-copy">
+          <p class="eyebrow">GIFT CODE</p>
+          <h2 id="code-title">Solve a puzzle. Reveal a digit.</h2>
+          <p id="code-help">Find all four digits, then enter the complete code to unlock the birthday gift.</p>
+        </div>
+        <div class="code-slots" id="code-slots" aria-label="Birthday gift code">
+          <span data-code-slot="0">?</span>
+          <span data-code-slot="1">?</span>
+          <span data-code-slot="2">?</span>
+          <span data-code-slot="3">?</span>
+        </div>
+        <form class="code-form" id="code-form">
+          <label class="sr-only" for="code-input">Enter the four-digit gift code</label>
+          <input id="code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Enter code" disabled />
+          <button id="redeem-code" type="submit" disabled>Unlock gift</button>
+        </form>
+        <p class="code-message" id="code-message" role="status" aria-live="polite">Solve puzzle 1 to reveal the first digit.</p>
       </section>
 
       <section class="game-panel" aria-labelledby="game-title">
@@ -199,7 +219,7 @@
         <div class="gift" aria-hidden="true">🎁</div>
         <p class="eyebrow">CHALLENGE COMPLETE</p>
         <h2>The present is unlocked!</h2>
-        <p id="win-message">Three tokens earned and one very well-deserved birthday present unlocked.</p>
+        <p id="win-message">Code accepted. Your birthday present is unlocked.</p>
         <div class="win-stats">
           <span><strong id="win-cleared">3</strong> tokens</span>
           <span><strong id="win-score">0</strong> points</span>
@@ -209,6 +229,6 @@
     </dialog>
 
     <canvas id="confetti" aria-hidden="true"></canvas>
-    <script src="script.js?v=5" defer></script>
+    <script src="script.js?v=6" defer></script>
   </body>
 </html>

@@ -1,5 +1,6 @@
 const PROFILE_KEY = "birthday-counter-profile-v1";
 const PROGRESS_KEY = "birthday-sudoku-progress-v1";
+const GIFT_CODE = "7319";
 
 const PUZZLES = {
   easy: {
@@ -20,7 +21,7 @@ const PUZZLES = {
 };
 
 const defaultProfile = { birthday: "1995-01-01" };
-const defaultProgress = { tokens: 0, cleared: 0, score: 0, streak: 0, bestStreak: 0, giftSeen: false };
+const defaultProgress = { tokens: 0, cleared: 0, score: 0, streak: 0, bestStreak: 0, codeClaimed: false };
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -40,6 +41,7 @@ try {
   progress.tokens = Number(progress.tokens) || 0;
 }
 progress.tokens = Number(progress.tokens) || 0;
+delete progress.giftSeen;
 let puzzle = "";
 let solution = "";
 let entries = Array(81).fill("");
@@ -252,15 +254,16 @@ function completePuzzle() {
   progress.score += earned;
   saveProgress();
   $$(".cell").forEach((cell) => cell.classList.add("solved"));
-  message.textContent = `Puzzle cleared! +1 token and +${earned} points. Loading the next board…`;
+  const revealedIndex = Math.min(progress.cleared, GIFT_CODE.length) - 1;
+  const revealedText = progress.cleared <= GIFT_CODE.length
+    ? ` Code digit ${revealedIndex + 1} is ${GIFT_CODE[revealedIndex]}.`
+    : "";
+  message.textContent = `Puzzle cleared! +1 token and +${earned} points.${revealedText}`;
   updateStats();
-  launchConfetti(progress.tokens >= 3 ? 170 : 85);
-  if (progress.tokens >= 3 && !progress.giftSeen) {
-    progress.giftSeen = true;
-    saveProgress();
-    setTimeout(showWin, 650);
-  } else {
-    setTimeout(() => startNewGame(false), 1600);
+  launchConfetti(progress.cleared === GIFT_CODE.length ? 170 : 85);
+  setTimeout(() => startNewGame(false), progress.cleared <= GIFT_CODE.length ? 2200 : 1600);
+  if (progress.cleared === GIFT_CODE.length) {
+    setTimeout(() => $("#code-input").focus(), 2250);
   }
 }
 
@@ -271,15 +274,62 @@ function updateStats() {
   $("#best-streak").textContent = progress.bestStreak;
   $("#puzzle-number").textContent = String(progress.cleared + 1).padStart(2, "0");
 
-  const giftProgress = Math.min(progress.tokens, 3);
-  $("#gift-progress-label").textContent = `${giftProgress} of 3 tokens earned`;
-  $("#gift-progress-bar").style.width = `${(giftProgress / 3) * 100}%`;
-  $("#gift-status").textContent = progress.tokens >= 3 ? "Gift unlocked!" : `${3 - giftProgress} token${3 - giftProgress === 1 ? "" : "s"} to the gift`;
-  $("#gift-icon").textContent = progress.tokens >= 3 ? "🎉" : "🎁";
+  const revealed = Math.min(progress.cleared, GIFT_CODE.length);
+  const remaining = GIFT_CODE.length - revealed;
+  $("#gift-progress-label").textContent = `${revealed} of ${GIFT_CODE.length} code pieces found`;
+  $("#gift-progress-bar").style.width = `${(revealed / GIFT_CODE.length) * 100}%`;
+  $("#gift-status").textContent = progress.codeClaimed
+    ? "Gift unlocked!"
+    : remaining === 0
+      ? "Code ready to enter"
+      : `${remaining} puzzle${remaining === 1 ? "" : "s"} to reveal the code`;
+  $("#gift-icon").textContent = progress.codeClaimed ? "🎉" : "🎁";
 
-  $$('[data-reward-step]').forEach((item) => {
-    item.classList.toggle("complete", progress.tokens >= Number(item.dataset.rewardStep));
+  $$('[data-code-slot]').forEach((slot, index) => {
+    const isRevealed = index < revealed;
+    slot.textContent = isRevealed ? GIFT_CODE[index] : "?";
+    slot.classList.toggle("revealed", isRevealed);
   });
+
+  const codeReady = revealed === GIFT_CODE.length && !progress.codeClaimed;
+  $("#code-input").disabled = !codeReady;
+  $("#redeem-code").disabled = !codeReady;
+  if (progress.codeClaimed) {
+    $("#code-input").value = GIFT_CODE;
+    $("#code-message").textContent = "Code accepted. The birthday gift is unlocked.";
+  } else if (codeReady) {
+    $("#code-message").textContent = "All digits found. Enter the complete code to unlock the gift.";
+  } else {
+    $("#code-message").textContent = `Solve puzzle ${revealed + 1} to reveal digit ${revealed + 1}.`;
+    $("#code-input").value = "";
+  }
+}
+
+function redeemCode(event) {
+  event.preventDefault();
+  const entered = $("#code-input").value.replace(/\D/g, "").slice(0, GIFT_CODE.length);
+  $("#code-input").value = entered;
+  if (progress.cleared < GIFT_CODE.length) {
+    $("#code-message").textContent = "Reveal every digit before entering the code.";
+    return;
+  }
+  if (entered !== GIFT_CODE) {
+    $("#code-message").textContent = "That code does not match. Check the revealed digits and try again.";
+    $("#code-input").select();
+    return;
+  }
+  progress.codeClaimed = true;
+  saveProgress();
+  updateStats();
+  launchConfetti(190);
+  setTimeout(showWin, 350);
+}
+
+function filterCodeInput(event) {
+  event.target.value = event.target.value.replace(/\D/g, "").slice(0, GIFT_CODE.length);
+  if (event.target.value) {
+    $("#code-message").textContent = `${event.target.value.length} of ${GIFT_CODE.length} digits entered.`;
+  }
 }
 
 function tickTimer() {
@@ -341,7 +391,7 @@ function saveBirthday(event) {
 function showWin() {
   $("#win-cleared").textContent = progress.tokens;
   $("#win-score").textContent = progress.score.toLocaleString();
-  $("#win-message").textContent = "Three tokens earned and one very well-deserved birthday present unlocked.";
+  $("#win-message").textContent = "Code accepted. Your birthday present is unlocked.";
   winDialog.showModal();
 }
 
@@ -425,10 +475,12 @@ difficulty.addEventListener("change", () => startNewGame(true));
 $("#settings-button").addEventListener("click", showSettings);
 $("#close-settings").addEventListener("click", () => settingsDialog.close());
 $("#birthday-form").addEventListener("submit", saveBirthday);
+$("#code-form").addEventListener("submit", redeemCode);
+$("#code-input").addEventListener("input", filterCodeInput);
 $("#share-button").addEventListener("click", copyScore);
 $("#reset-progress").addEventListener("click", resetProgress);
-$("#close-win").addEventListener("click", () => { winDialog.close(); startNewGame(false); });
-$("#keep-playing").addEventListener("click", () => { winDialog.close(); startNewGame(false); });
+$("#close-win").addEventListener("click", () => winDialog.close());
+$("#keep-playing").addEventListener("click", () => winDialog.close());
 
 document.addEventListener("keydown", (event) => {
   if (settingsDialog.open || winDialog.open) return;
