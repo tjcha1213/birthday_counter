@@ -4,83 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f7f7f5" />
-    <meta name="description" content="Solve Sudoku puzzles, reveal the birthday code, and unlock the gift." />
+    <meta name="description" content="Play endless Sudoku puzzles and earn one token for every solved board." />
     <title>Birthday Sudoku</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="#game" aria-label="Birthday Sudoku home">
-        <span class="brand-mark" aria-hidden="true">9</span>
-        <span>Birthday Sudoku</span>
-      </a>
-      <button class="date-button" id="settings-button" type="button">Change birthday</button>
-    </header>
-
     <main id="game">
-      <section class="status-panel" aria-label="Birthday challenge status">
-        <div class="countdown-card">
-          <div class="countdown-heading">
-            <div>
-              <span>Birthday</span>
-              <strong id="deadline-date">Next birthday</strong>
-            </div>
-          </div>
-          <div class="countdown" aria-label="Time until birthday" aria-live="polite">
-            <div><strong id="days">000</strong><span>days</span></div>
-            <div><strong id="hours">00</strong><span>hours</span></div>
-            <div><strong id="minutes">00</strong><span>min</span></div>
-            <div><strong id="seconds">00</strong><span>sec</span></div>
-          </div>
-        </div>
-
-        <div class="reward-card">
-          <div class="reward-heading">
-            <span class="gift-icon" id="gift-icon" aria-hidden="true">🎁</span>
-            <div>
-              <strong id="gift-status">Reveal the gift code</strong>
-              <span id="gift-progress-label">0 of 4 code pieces found</span>
-            </div>
-          </div>
-          <div class="progress-track" aria-hidden="true"><span id="gift-progress-bar"></span></div>
-        </div>
-
-        <div class="quick-stats" aria-label="Game statistics">
-          <div class="token-stat"><strong id="token-count">0</strong><span>tokens</span></div>
-          <div><strong id="cleared-count">0</strong><span>puzzles</span></div>
-          <div><strong id="score">0</strong><span>points</span></div>
-          <div><strong id="best-streak">0</strong><span>streak</span></div>
-        </div>
-      </section>
-
-      <section class="code-panel" aria-labelledby="code-title">
-        <div class="code-copy">
-          <p class="eyebrow">GIFT CODE</p>
-          <h2 id="code-title">Solve a puzzle. Reveal a digit.</h2>
-          <p id="code-help">Find all four digits, then enter the complete code to unlock the birthday gift.</p>
-        </div>
-        <div class="code-slots" id="code-slots" aria-label="Birthday gift code">
-          <span data-code-slot="0">?</span>
-          <span data-code-slot="1">?</span>
-          <span data-code-slot="2">?</span>
-          <span data-code-slot="3">?</span>
-        </div>
-        <form class="code-form" id="code-form">
-          <label class="sr-only" for="code-input">Enter the four-digit gift code</label>
-          <input id="code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Enter code" disabled />
-          <button id="redeem-code" type="submit" disabled>Unlock gift</button>
-        </form>
-        <p class="code-message" id="code-message" role="status" aria-live="polite">Solve puzzle 1 to reveal the first digit.</p>
-      </section>
-
       <section class="game-panel" aria-labelledby="game-title">
         <div class="game-heading">
           <div>
             <p class="eyebrow">PUZZLE <span id="puzzle-number">01</span></p>
-            <h1 id="game-title">Sudoku</h1>
+            <h1 id="game-title">Birthday Sudoku</h1>
           </div>
-          <strong class="timer" id="puzzle-time" aria-label="Puzzle time">00:00</strong>
+          <div class="game-status">
+            <span class="token-count"><strong id="token-count">0</strong> tokens</span>
+            <strong class="timer" id="puzzle-time" aria-label="Puzzle time">00:00</strong>
+          </div>
         </div>
 
         <div class="game-options">
@@ -195,40 +135,7 @@
       </section>
     </main>
 
-    <footer>
-      <button id="share-button" type="button">Copy score</button>
-      <button id="reset-progress" type="button">Reset progress</button>
-    </footer>
-
-    <dialog id="settings-dialog" class="modal">
-      <form method="dialog" class="modal-card" id="birthday-form">
-        <button class="modal-close" id="close-settings" type="button" aria-label="Close birthday settings">×</button>
-        <span class="modal-icon" aria-hidden="true">🎂</span>
-        <p class="eyebrow">BIRTHDAY DATE</p>
-        <h2>When is the birthday?</h2>
-        <p>The date stays only in this browser.</p>
-        <label for="birthday">Birthday</label>
-        <input id="birthday" name="birthday" type="date" required />
-        <button class="modal-primary" value="default">Save date</button>
-      </form>
-    </dialog>
-
-    <dialog id="win-dialog" class="modal">
-      <div class="modal-card win-card">
-        <button class="modal-close" id="close-win" type="button" aria-label="Close celebration">×</button>
-        <div class="gift" aria-hidden="true">🎁</div>
-        <p class="eyebrow">CHALLENGE COMPLETE</p>
-        <h2>The present is unlocked!</h2>
-        <p id="win-message">Code accepted. Your birthday present is unlocked.</p>
-        <div class="win-stats">
-          <span><strong id="win-cleared">3</strong> tokens</span>
-          <span><strong id="win-score">0</strong> points</span>
-        </div>
-        <button class="modal-primary" id="keep-playing" type="button">Keep playing</button>
-      </div>
-    </dialog>
-
     <canvas id="confetti" aria-hidden="true"></canvas>
-    <script src="script.js?v=6" defer></script>
+    <script src="script.js?v=7" defer></script>
   </body>
 </html>

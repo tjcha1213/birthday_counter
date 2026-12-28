@@ -1,6 +1,4 @@
-const PROFILE_KEY = "birthday-counter-profile-v1";
 const PROGRESS_KEY = "birthday-sudoku-progress-v1";
-const GIFT_CODE = "7319";
 
 const PUZZLES = {
   easy: {
@@ -20,8 +18,7 @@ const PUZZLES = {
   },
 };
 
-const defaultProfile = { birthday: "1995-01-01" };
-const defaultProgress = { tokens: 0, cleared: 0, score: 0, streak: 0, bestStreak: 0, codeClaimed: false };
+const defaultProgress = { tokens: 0 };
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -29,10 +26,6 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 const board = $("#sudoku-board");
 const message = $("#game-message");
 const difficulty = $("#difficulty");
-const settingsDialog = $("#settings-dialog");
-const winDialog = $("#win-dialog");
-
-let profile = readStorage(PROFILE_KEY, defaultProfile);
 let progress = readStorage(PROGRESS_KEY, defaultProgress);
 try {
   const savedProgress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
@@ -41,16 +34,13 @@ try {
   progress.tokens = Number(progress.tokens) || 0;
 }
 progress.tokens = Number(progress.tokens) || 0;
-delete progress.giftSeen;
 let puzzle = "";
 let solution = "";
 let entries = Array(81).fill("");
 let selected = null;
 let hintsRemaining = 3;
-let mistakes = 0;
 let startTime = Date.now();
 let timerId;
-let countdownId;
 let completed = false;
 let confettiFrame;
 
@@ -93,18 +83,13 @@ function shuffledPuzzle(level) {
   return { puzzle: transform(base.puzzle), solution: transform(base.solution) };
 }
 
-function startNewGame(resetStreak = false) {
-  if (resetStreak && entries.some(Boolean) && !completed) {
-    progress.streak = 0;
-    saveProgress();
-  }
+function startNewGame() {
   const next = shuffledPuzzle(difficulty.value);
   puzzle = next.puzzle;
   solution = next.solution;
   entries = [...puzzle].map((digit) => (digit === "0" ? "" : digit));
   selected = null;
   hintsRemaining = 3;
-  mistakes = 0;
   completed = false;
   startTime = Date.now();
   $("#hints-left").textContent = "3 left";
@@ -182,10 +167,6 @@ function placeNumber(number) {
   }
   const cell = board.children[selected];
   if (solution[selected] !== String(number)) {
-    mistakes += 1;
-    progress.score = Math.max(0, progress.score - 2);
-    saveProgress();
-    updateStats();
     cell.value = entries[selected];
     cell.classList.add("conflict");
     message.textContent = "Not quite — that number breaks the puzzle. Try another.";
@@ -243,93 +224,18 @@ function checkBoard() {
 function completePuzzle() {
   if (completed) return;
   completed = true;
-  const elapsed = Math.floor((Date.now() - startTime) / 1000);
-  const base = PUZZLES[difficulty.value].points;
-  const bonus = Math.max(0, 120 - elapsed) + hintsRemaining * 10;
-  const earned = Math.max(25, base + bonus - mistakes * 5);
   progress.tokens += 1;
-  progress.cleared += 1;
-  progress.streak += 1;
-  progress.bestStreak = Math.max(progress.bestStreak, progress.streak);
-  progress.score += earned;
   saveProgress();
   $$(".cell").forEach((cell) => cell.classList.add("solved"));
-  const revealedIndex = Math.min(progress.cleared, GIFT_CODE.length) - 1;
-  const revealedText = progress.cleared <= GIFT_CODE.length
-    ? ` Code digit ${revealedIndex + 1} is ${GIFT_CODE[revealedIndex]}.`
-    : "";
-  message.textContent = `Puzzle cleared! +1 token and +${earned} points.${revealedText}`;
+  message.textContent = "Puzzle cleared! +1 token. Loading the next board…";
   updateStats();
-  launchConfetti(progress.cleared === GIFT_CODE.length ? 170 : 85);
-  setTimeout(() => startNewGame(false), progress.cleared <= GIFT_CODE.length ? 2200 : 1600);
-  if (progress.cleared === GIFT_CODE.length) {
-    setTimeout(() => $("#code-input").focus(), 2250);
-  }
+  launchConfetti(85);
+  setTimeout(startNewGame, 1600);
 }
 
 function updateStats() {
   $("#token-count").textContent = progress.tokens;
-  $("#cleared-count").textContent = progress.cleared;
-  $("#score").textContent = progress.score.toLocaleString();
-  $("#best-streak").textContent = progress.bestStreak;
-  $("#puzzle-number").textContent = String(progress.cleared + 1).padStart(2, "0");
-
-  const revealed = Math.min(progress.cleared, GIFT_CODE.length);
-  const remaining = GIFT_CODE.length - revealed;
-  $("#gift-progress-label").textContent = `${revealed} of ${GIFT_CODE.length} code pieces found`;
-  $("#gift-progress-bar").style.width = `${(revealed / GIFT_CODE.length) * 100}%`;
-  $("#gift-status").textContent = progress.codeClaimed
-    ? "Gift unlocked!"
-    : remaining === 0
-      ? "Code ready to enter"
-      : `${remaining} puzzle${remaining === 1 ? "" : "s"} to reveal the code`;
-  $("#gift-icon").textContent = progress.codeClaimed ? "🎉" : "🎁";
-
-  $$('[data-code-slot]').forEach((slot, index) => {
-    const isRevealed = index < revealed;
-    slot.textContent = isRevealed ? GIFT_CODE[index] : "?";
-    slot.classList.toggle("revealed", isRevealed);
-  });
-
-  const codeReady = revealed === GIFT_CODE.length && !progress.codeClaimed;
-  $("#code-input").disabled = !codeReady;
-  $("#redeem-code").disabled = !codeReady;
-  if (progress.codeClaimed) {
-    $("#code-input").value = GIFT_CODE;
-    $("#code-message").textContent = "Code accepted. The birthday gift is unlocked.";
-  } else if (codeReady) {
-    $("#code-message").textContent = "All digits found. Enter the complete code to unlock the gift.";
-  } else {
-    $("#code-message").textContent = `Solve puzzle ${revealed + 1} to reveal digit ${revealed + 1}.`;
-    $("#code-input").value = "";
-  }
-}
-
-function redeemCode(event) {
-  event.preventDefault();
-  const entered = $("#code-input").value.replace(/\D/g, "").slice(0, GIFT_CODE.length);
-  $("#code-input").value = entered;
-  if (progress.cleared < GIFT_CODE.length) {
-    $("#code-message").textContent = "Reveal every digit before entering the code.";
-    return;
-  }
-  if (entered !== GIFT_CODE) {
-    $("#code-message").textContent = "That code does not match. Check the revealed digits and try again.";
-    $("#code-input").select();
-    return;
-  }
-  progress.codeClaimed = true;
-  saveProgress();
-  updateStats();
-  launchConfetti(190);
-  setTimeout(showWin, 350);
-}
-
-function filterCodeInput(event) {
-  event.target.value = event.target.value.replace(/\D/g, "").slice(0, GIFT_CODE.length);
-  if (event.target.value) {
-    $("#code-message").textContent = `${event.target.value.length} of ${GIFT_CODE.length} digits entered.`;
-  }
+  $("#puzzle-number").textContent = String(progress.tokens + 1).padStart(2, "0");
 }
 
 function tickTimer() {
@@ -338,80 +244,6 @@ function tickTimer() {
   const minutes = String(Math.floor(elapsed / 60)).padStart(2, "0");
   const seconds = String(elapsed % 60).padStart(2, "0");
   $("#puzzle-time").textContent = `${minutes}:${seconds}`;
-}
-
-function nextBirthday(dateString) {
-  const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(dateString || "") ? dateString : defaultProfile.birthday;
-  const [year, month, day] = safeDate.split("-").map(Number);
-  const now = new Date();
-  let targetYear = now.getFullYear();
-  const build = (candidateYear) => {
-    if (month === 2 && day === 29 && new Date(candidateYear, 1, 29).getMonth() !== 1) return new Date(candidateYear, 1, 28, 23, 59, 59);
-    return new Date(candidateYear, month - 1, day, 0, 0, 0);
-  };
-  let target = build(targetYear);
-  if (target.getTime() <= now.getTime()) target = build(++targetYear);
-  return { target, birthYear: year };
-}
-
-function updateCountdown() {
-  const { target } = nextBirthday(profile.birthday);
-  const difference = Math.max(0, target.getTime() - Date.now());
-  const days = Math.floor(difference / 86400000);
-  const hours = Math.floor((difference / 3600000) % 24);
-  const minutes = Math.floor((difference / 60000) % 60);
-  const seconds = Math.floor((difference / 1000) % 60);
-  $("#days").textContent = String(days).padStart(3, "0");
-  $("#hours").textContent = String(hours).padStart(2, "0");
-  $("#minutes").textContent = String(minutes).padStart(2, "0");
-  $("#seconds").textContent = String(seconds).padStart(2, "0");
-  $("#deadline-date").textContent = target.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-}
-
-function showSettings() {
-  $("#birthday").value = profile.birthday;
-  settingsDialog.showModal();
-}
-
-function saveBirthday(event) {
-  event.preventDefault();
-  const birthday = $("#birthday").value;
-  if (!birthday) return;
-  profile = { birthday };
-  try {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-  } catch {
-    // Keep the selected date for this session when storage is unavailable.
-  }
-  settingsDialog.close();
-  updateCountdown();
-  launchConfetti(45);
-}
-
-function showWin() {
-  $("#win-cleared").textContent = progress.tokens;
-  $("#win-score").textContent = progress.score.toLocaleString();
-  $("#win-message").textContent = "Code accepted. Your birthday present is unlocked.";
-  winDialog.showModal();
-}
-
-async function copyScore() {
-  const text = `I earned ${progress.tokens} Birthday Sudoku token${progress.tokens === 1 ? "" : "s"} by clearing ${progress.cleared} puzzle${progress.cleared === 1 ? "" : "s"}! Can you beat me? ${location.href}`;
-  try {
-    await navigator.clipboard.writeText(text);
-    $("#share-button").textContent = "Score copied!";
-  } catch {
-    $("#share-button").textContent = "Copy unavailable";
-  }
-  setTimeout(() => { $("#share-button").textContent = "Copy score"; }, 1800);
-}
-
-function resetProgress() {
-  if (!confirm("Reset every token, solved puzzle, score, and streak on this device?")) return;
-  progress = { ...defaultProgress };
-  saveProgress();
-  startNewGame(false);
-  updateStats();
 }
 
 function moveSelection(key) {
@@ -470,20 +302,10 @@ $$('[data-number]').forEach((button) => button.addEventListener("click", () => p
 $("#erase-button").addEventListener("click", eraseSelected);
 $("#hint-button").addEventListener("click", useHint);
 $("#check-button").addEventListener("click", checkBoard);
-$("#new-game").addEventListener("click", () => startNewGame(true));
-difficulty.addEventListener("change", () => startNewGame(true));
-$("#settings-button").addEventListener("click", showSettings);
-$("#close-settings").addEventListener("click", () => settingsDialog.close());
-$("#birthday-form").addEventListener("submit", saveBirthday);
-$("#code-form").addEventListener("submit", redeemCode);
-$("#code-input").addEventListener("input", filterCodeInput);
-$("#share-button").addEventListener("click", copyScore);
-$("#reset-progress").addEventListener("click", resetProgress);
-$("#close-win").addEventListener("click", () => winDialog.close());
-$("#keep-playing").addEventListener("click", () => winDialog.close());
+$("#new-game").addEventListener("click", startNewGame);
+difficulty.addEventListener("change", startNewGame);
 
 document.addEventListener("keydown", (event) => {
-  if (settingsDialog.open || winDialog.open) return;
   if (event.target?.matches?.(".cell")) {
     if (event.key.startsWith("Arrow")) {
       event.preventDefault();
@@ -499,13 +321,10 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-updateCountdown();
 updateStats();
-startNewGame(false);
+startNewGame();
 timerId = setInterval(tickTimer, 1000);
-countdownId = setInterval(updateCountdown, 1000);
 
 window.addEventListener("beforeunload", () => {
   clearInterval(timerId);
-  clearInterval(countdownId);
 });
