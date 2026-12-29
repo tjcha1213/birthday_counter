@@ -88,7 +88,7 @@ function startNewGame() {
   startTime = Date.now();
   $("#hints-left").textContent = "3 left";
   $("#hint-button").disabled = false;
-  message.textContent = "Enter any digits you like, then use Check puzzle when you are ready.";
+  message.textContent = "Enter any digits you like. The board checks itself when it is full.";
   renderBoard();
   updateStats();
 }
@@ -167,7 +167,7 @@ function placeNumber(number) {
   const row = Math.floor(selected / 9) + 1;
   const column = (selected % 9) + 1;
   cell.setAttribute("aria-label", `Row ${row}, column ${column}, ${number}`);
-  message.textContent = "Number entered. Keep going or check the puzzle.";
+  message.textContent = "Number entered. Keep going; the board checks itself when it is full.";
   updateHighlights();
   if (entries.every(Boolean)) checkBoard();
 }
@@ -316,9 +316,9 @@ function launchConfetti(count = 100) {
   confettiFrame = requestAnimationFrame(draw);
 }
 
-function triggerBirthdayFireworks() {
-  if (localStorage.getItem(FIREWORKS_KEY) === "shown") return;
-  localStorage.setItem(FIREWORKS_KEY, "shown");
+function triggerBirthdayFireworks(preview = false) {
+  if (!preview && localStorage.getItem(FIREWORKS_KEY) === "shown") return;
+  if (!preview) localStorage.setItem(FIREWORKS_KEY, "shown");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   cancelAnimationFrame(fireworksFrame);
   const canvas = $("#confetti");
@@ -368,8 +368,8 @@ function triggerBirthdayFireworks() {
 $$('[data-number]').forEach((button) => button.addEventListener("click", () => placeNumber(button.dataset.number)));
 $("#erase-button").addEventListener("click", eraseSelected);
 $("#hint-button").addEventListener("click", useHint);
-$("#check-button").addEventListener("click", checkBoard);
 $("#new-game").addEventListener("click", startNewGame);
+$("#sample-fireworks").addEventListener("click", () => triggerBirthdayFireworks(true));
 $("#close-hint-dialog").addEventListener("click", () => hintDialog.close());
 $("#hint-dialog-ok").addEventListener("click", () => hintDialog.close());
 

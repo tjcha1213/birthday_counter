@@ -152,7 +152,7 @@ h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; }
 .game-actions {
   width: min(100%, 610px);
   display: grid;
-  grid-template-columns: 1fr 1fr 1.35fr;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-inline: auto;
 }
@@ -165,8 +165,6 @@ h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; }
 }
 .game-actions button:hover { background: var(--soft); }
 .game-actions small { margin-left: 4px; color: var(--muted); font-size: .7rem; }
-.game-actions .check-button { border-color: var(--accent); color: white; background: var(--accent); }
-.game-actions .check-button:hover { background: #254b39; }
 #confetti { position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%; pointer-events: none; }
 .hint-dialog {
   width: min(390px, calc(100% - 28px));
@@ -223,7 +221,6 @@ h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; }
   .number-pad { gap: 3px; }
   .number-pad button { border-radius: 5px; font-size: .86rem; }
   .game-actions { grid-template-columns: 1fr 1fr; }
-  .game-actions .check-button { grid-column: 1 / -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
