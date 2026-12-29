@@ -54,6 +54,21 @@ function saveProgress() {
   }
 }
 
+function openHintDialog() {
+  if (!hintDialog) return;
+  if (typeof hintDialog.showModal === "function") {
+    if (!hintDialog.open) hintDialog.showModal();
+  } else {
+    hintDialog.setAttribute("open", "");
+  }
+}
+
+function closeHintDialog() {
+  if (!hintDialog) return;
+  if (typeof hintDialog.close === "function") hintDialog.close();
+  else hintDialog.removeAttribute("open");
+}
+
 function shuffledPuzzle(level) {
   const base = PUZZLES[level];
   const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
@@ -201,7 +216,7 @@ function useHint() {
   $("#hints-left").textContent = `${hintsRemaining} left`;
   $("#hint-button").disabled = hintsRemaining === 0;
   message.textContent = "A birthday hint landed in the highlighted square.";
-  hintDialog.showModal();
+  openHintDialog();
   if (entries.every(Boolean)) checkBoard();
 }
 
@@ -319,7 +334,7 @@ function launchConfetti(count = 100) {
 function triggerBirthdayFireworks(preview = false) {
   if (!preview && localStorage.getItem(FIREWORKS_KEY) === "shown") return;
   if (!preview) localStorage.setItem(FIREWORKS_KEY, "shown");
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!preview && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   cancelAnimationFrame(fireworksFrame);
   const canvas = $("#confetti");
   const context = canvas.getContext("2d");
@@ -370,12 +385,12 @@ $("#erase-button").addEventListener("click", eraseSelected);
 $("#hint-button").addEventListener("click", useHint);
 $("#new-game").addEventListener("click", startNewGame);
 $("#sample-fireworks").addEventListener("click", () => triggerBirthdayFireworks(true));
-$("#close-hint-dialog").addEventListener("click", () => hintDialog.close());
-$("#hint-dialog-ok").addEventListener("click", () => hintDialog.close());
+$("#close-hint-dialog").addEventListener("click", closeHintDialog);
+$("#hint-dialog-ok").addEventListener("click", closeHintDialog);
 
 document.addEventListener("keydown", (event) => {
   if (hintDialog.open && event.key === "Escape") {
-    hintDialog.close();
+    closeHintDialog();
     return;
   }
   if (event.target?.matches?.(".cell")) {
