@@ -1,20 +1,10 @@
 const PROGRESS_KEY = "birthday-sudoku-progress-v1";
+const PUZZLE_LEVEL = "hard";
 
 const PUZZLES = {
-  easy: {
-    puzzle: "530070000600195000098000060800060003400803001700020006060000280000419005000080079",
-    solution: "534678912672195348198342567859761423426853791713924856961537284287419635345286179",
-    points: 100,
-  },
-  medium: {
-    puzzle: "000260701680070090190004500820100040004602900050003028009300074040050036703018000",
-    solution: "435269781682571493197834562826195347374682915951743628519326874248957136763418259",
-    points: 175,
-  },
   hard: {
     puzzle: "000000907000420180000705026100904000050000040000507009920108000034059000507000000",
     solution: "462831957795426183381795426173984265659312748248567319926178534834259671517643892",
-    points: 275,
   },
 };
 
@@ -25,7 +15,6 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 
 const board = $("#sudoku-board");
 const message = $("#game-message");
-const difficulty = $("#difficulty");
 let progress = readStorage(PROGRESS_KEY, defaultProgress);
 try {
   const savedProgress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
@@ -84,7 +73,7 @@ function shuffledPuzzle(level) {
 }
 
 function startNewGame() {
-  const next = shuffledPuzzle(difficulty.value);
+  const next = shuffledPuzzle(PUZZLE_LEVEL);
   puzzle = next.puzzle;
   solution = next.solution;
   entries = [...puzzle].map((digit) => (digit === "0" ? "" : digit));
@@ -94,7 +83,7 @@ function startNewGame() {
   startTime = Date.now();
   $("#hints-left").textContent = "3 left";
   $("#hint-button").disabled = false;
-  message.textContent = "Type 1–9, use your phone keypad, or tap a number below.";
+  message.textContent = "Enter any digits you like, then use Check puzzle when you are ready.";
   renderBoard();
   updateStats();
 }
@@ -166,20 +155,16 @@ function placeNumber(number) {
     return;
   }
   const cell = board.children[selected];
-  if (solution[selected] !== String(number)) {
-    cell.value = entries[selected];
-    cell.classList.add("conflict");
-    message.textContent = "Not quite — that number breaks the puzzle. Try another.";
-    setTimeout(() => cell.classList.remove("conflict"), 450);
-    return;
-  }
   entries[selected] = String(number);
   cell.value = number;
-  cell.classList.add("entered", "correct");
-  cell.setAttribute("aria-label", `${cell.getAttribute("aria-label").replace(", empty", "")}, ${number}`);
-  message.textContent = "Nice placement. Keep the logic flowing.";
+  cell.classList.add("entered");
+  cell.classList.remove("conflict", "correct");
+  const row = Math.floor(selected / 9) + 1;
+  const column = (selected % 9) + 1;
+  cell.setAttribute("aria-label", `Row ${row}, column ${column}, ${number}`);
+  message.textContent = "Number entered. Keep going or check the puzzle.";
   updateHighlights();
-  if (entries.every(Boolean)) completePuzzle();
+  if (entries.every(Boolean)) checkBoard();
 }
 
 function eraseSelected() {
@@ -211,14 +196,27 @@ function useHint() {
   $("#hints-left").textContent = `${hintsRemaining} left`;
   $("#hint-button").disabled = hintsRemaining === 0;
   message.textContent = "A birthday hint landed in the highlighted square.";
-  if (entries.every(Boolean)) completePuzzle();
+  if (entries.every(Boolean)) checkBoard();
 }
 
 function checkBoard() {
   if (completed) return;
   const remaining = entries.filter((value) => !value).length;
-  if (remaining === 0) completePuzzle();
-  else message.textContent = `${remaining} square${remaining === 1 ? "" : "s"} left. Everything placed so far is correct.`;
+  const incorrect = entries.reduce((total, value, index) => (
+    total + (value && puzzle[index] === "0" && value !== solution[index] ? 1 : 0)
+  ), 0);
+  $$(".cell").forEach((cell, index) => {
+    const wrong = entries[index] && puzzle[index] === "0" && entries[index] !== solution[index];
+    cell.classList.toggle("conflict", Boolean(wrong));
+    cell.classList.toggle("correct", Boolean(entries[index]) && !wrong && puzzle[index] === "0");
+  });
+  if (incorrect) {
+    message.textContent = `${incorrect} incorrect square${incorrect === 1 ? "" : "s"}. Correct the highlighted ${incorrect === 1 ? "entry" : "entries"}.`;
+  } else if (remaining) {
+    message.textContent = `${remaining} square${remaining === 1 ? "" : "s"} left. Everything entered so far is correct.`;
+  } else {
+    completePuzzle();
+  }
 }
 
 function completePuzzle() {
@@ -303,7 +301,6 @@ $("#erase-button").addEventListener("click", eraseSelected);
 $("#hint-button").addEventListener("click", useHint);
 $("#check-button").addEventListener("click", checkBoard);
 $("#new-game").addEventListener("click", startNewGame);
-difficulty.addEventListener("change", startNewGame);
 
 document.addEventListener("keydown", (event) => {
   if (event.target?.matches?.(".cell")) {
