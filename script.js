@@ -37,6 +37,7 @@ let birthdayTimerId;
 let completed = false;
 let confettiFrame;
 let fireworksFrame;
+let birthdayAudioContext;
 
 function readStorage(key, fallback) {
   try {
@@ -335,6 +336,10 @@ function triggerBirthdayFireworks(preview = false) {
   if (!preview && localStorage.getItem(FIREWORKS_KEY) === "shown") return;
   if (!preview) localStorage.setItem(FIREWORKS_KEY, "shown");
   if (!preview && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const celebration = $("#birthday-celebration");
+  celebration.classList.add("show");
+  celebration.setAttribute("aria-hidden", "false");
+  playBirthdayTone();
   cancelAnimationFrame(fireworksFrame);
   const canvas = $("#confetti");
   const context = canvas.getContext("2d");
@@ -347,18 +352,19 @@ function triggerBirthdayFireworks(preview = false) {
   let lastBurst = -Infinity;
   const burst = (x = Math.random() * innerWidth, y = innerHeight * (.2 + Math.random() * .42)) => {
     const color = colors[Math.floor(Math.random() * colors.length)];
-    for (let index = 0; index < 48; index += 1) {
-      const angle = (Math.PI * 2 * index) / 48;
-      const speed = 1.5 + Math.random() * 3.5;
-      particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color, size: 1.5 + Math.random() * 2.5 });
+    for (let index = 0; index < 78; index += 1) {
+      const angle = (Math.PI * 2 * index) / 78;
+      const speed = 1.8 + Math.random() * 4.8;
+      particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color, size: 1.5 + Math.random() * 3.2 });
     }
   };
   const started = performance.now();
-  burst(innerWidth * .3, innerHeight * .38);
-  burst(innerWidth * .7, innerHeight * .28);
+  burst(innerWidth * .18, innerHeight * .4);
+  burst(innerWidth * .5, innerHeight * .25);
+  burst(innerWidth * .82, innerHeight * .4);
   function draw(now) {
     context.clearRect(0, 0, innerWidth, innerHeight);
-    if (now - lastBurst > 650 && now - started < 7000) {
+    if (now - lastBurst > 420 && now - started < 8200) {
       burst();
       lastBurst = now;
     }
@@ -374,17 +380,41 @@ function triggerBirthdayFireworks(preview = false) {
       context.fill();
     });
     context.globalAlpha = 1;
-    if (now - started < 9000 && particles.some((particle) => particle.alpha > 0)) fireworksFrame = requestAnimationFrame(draw);
-    else context.clearRect(0, 0, innerWidth, innerHeight);
+    if (now - started < 10500 && particles.some((particle) => particle.alpha > 0)) fireworksFrame = requestAnimationFrame(draw);
+    else {
+      context.clearRect(0, 0, innerWidth, innerHeight);
+      celebration.classList.remove("show");
+      celebration.setAttribute("aria-hidden", "true");
+    }
   }
   fireworksFrame = requestAnimationFrame(draw);
+}
+
+function playBirthdayTone() {
+  try {
+    birthdayAudioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+    const now = birthdayAudioContext.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+      const oscillator = birthdayAudioContext.createOscillator();
+      const gain = birthdayAudioContext.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, now + index * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + index * 0.16 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.16 + 0.42);
+      oscillator.connect(gain).connect(birthdayAudioContext.destination);
+      oscillator.start(now + index * 0.16);
+      oscillator.stop(now + index * 0.16 + 0.45);
+    });
+  } catch {
+    // Browsers may block autoplay; the visual celebration still plays.
+  }
 }
 
 $$('[data-number]').forEach((button) => button.addEventListener("click", () => placeNumber(button.dataset.number)));
 $("#erase-button").addEventListener("click", eraseSelected);
 $("#hint-button").addEventListener("click", useHint);
 $("#new-game").addEventListener("click", startNewGame);
-$("#sample-fireworks").addEventListener("click", () => triggerBirthdayFireworks(true));
 $("#close-hint-dialog").addEventListener("click", closeHintDialog);
 $("#hint-dialog-ok").addEventListener("click", closeHintDialog);
 

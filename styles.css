@@ -58,9 +58,16 @@ main {
 h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; }
 .game-status { display: flex; align-items: center; gap: 12px; }
 .birthday-countdown {
-  color: var(--muted);
-  font: 650 .72rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #fff;
+  padding: 8px 11px;
+  border: 1px solid rgba(255, 255, 255, .5);
+  border-radius: 999px;
+  background: linear-gradient(120deg, #b34f73, #7b57a5 48%, #315c78);
+  box-shadow: 0 0 0 3px rgba(123, 87, 165, .12), 0 5px 18px rgba(123, 87, 165, .22);
+  font: 800 .74rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .02em;
   white-space: nowrap;
+  animation: countdownGlow 2.4s ease-in-out infinite;
 }
 .token-count {
   display: inline-flex;
@@ -75,7 +82,17 @@ h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; }
 }
 .token-count { white-space: nowrap; }
 .token-count strong { font: 800 1rem ui-monospace, SFMono-Regular, Menlo, monospace; }
-.timer { font: 700 1rem ui-monospace, SFMono-Regular, Menlo, monospace; }
+.timer {
+  padding: 7px 9px;
+  border-radius: 8px;
+  color: var(--accent);
+  background: #f3f8df;
+  box-shadow: inset 0 0 0 1px #d8e9a8;
+  font: 800 1rem ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@keyframes countdownGlow {
+  50% { transform: translateY(-1px); box-shadow: 0 0 0 5px rgba(123, 87, 165, .1), 0 8px 24px rgba(123, 87, 165, .3); }
+}
 
 .game-options {
   display: flex;
@@ -166,6 +183,28 @@ h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; }
 .game-actions button:hover { background: var(--soft); }
 .game-actions small { margin-left: 4px; color: var(--muted); font-size: .7rem; }
 #confetti { position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%; pointer-events: none; }
+.birthday-celebration {
+  position: fixed;
+  z-index: 110;
+  top: 18px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(110deg, #ef5f55, #f4a950, #8c83c6, #315c78);
+  box-shadow: 0 10px 32px rgba(32, 33, 31, .25);
+  font-size: clamp(1rem, 3vw, 1.35rem);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -140%);
+  transition: opacity .3s ease, transform .45s cubic-bezier(.2,.9,.2,1);
+}
+.birthday-celebration.show { opacity: 1; transform: translate(-50%, 0); }
+.birthday-celebration-sparkle { color: #fff6a8; font-size: 1.25em; }
 .hint-dialog {
   width: min(390px, calc(100% - 28px));
   padding: 0;
@@ -214,6 +253,7 @@ h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; }
   h1 { font-size: 1.3rem; }
   .game-status { flex-direction: column; align-items: flex-end; gap: 5px; }
   .birthday-countdown { font-size: .65rem; }
+  .birthday-countdown { max-width: 100%; padding: 7px 8px; font-size: .61rem; }
   .token-count { padding: 5px 9px; }
   .game-options { padding-inline: 7px; }
   .sudoku-board { border-width: 2px; border-radius: 4px; }

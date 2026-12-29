@@ -26,7 +26,6 @@
 
         <div class="game-options">
           <button id="new-game" type="button">New puzzle</button>
-          <button id="sample-fireworks" type="button">Sample fireworks</button>
         </div>
 
         <div class="sudoku-board" id="sudoku-board" role="grid" aria-label="Sudoku puzzle">
@@ -130,6 +129,12 @@
       </section>
     </main>
 
+    <div id="birthday-celebration" class="birthday-celebration" role="status" aria-live="polite" aria-hidden="true">
+      <span class="birthday-celebration-sparkle" aria-hidden="true">✦</span>
+      <strong>Happy Birthday, Katarina!</strong>
+      <span class="birthday-celebration-sparkle" aria-hidden="true">✦</span>
+    </div>
+
     <dialog id="hint-dialog" class="hint-dialog">
       <div class="hint-dialog-card">
         <button id="close-hint-dialog" class="hint-dialog-close" type="button" aria-label="Close notification">×</button>
@@ -142,6 +147,6 @@
     </dialog>
 
     <canvas id="confetti" aria-hidden="true"></canvas>
-    <script src="script.js?v=8" defer></script>
+    <script src="script.js?v=9" defer></script>
   </body>
 </html>
