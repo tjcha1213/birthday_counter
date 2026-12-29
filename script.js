@@ -1,5 +1,7 @@
 const PROGRESS_KEY = "birthday-sudoku-progress-v1";
 const PUZZLE_LEVEL = "hard";
+const BIRTHDAY_DEADLINE = new Date(2027, 0, 1, 0, 0, 0);
+const FIREWORKS_KEY = "birthday-sudoku-fireworks-2027";
 
 const PUZZLES = {
   hard: {
@@ -30,8 +32,10 @@ let selected = null;
 let hintsRemaining = 3;
 let startTime = Date.now();
 let timerId;
+let birthdayTimerId;
 let completed = false;
 let confettiFrame;
+let fireworksFrame;
 
 function readStorage(key, fallback) {
   try {
@@ -225,7 +229,7 @@ function completePuzzle() {
   progress.tokens += 1;
   saveProgress();
   $$(".cell").forEach((cell) => cell.classList.add("solved"));
-  message.textContent = "Puzzle cleared! +1 token. Loading the next board…";
+  message.textContent = "Puzzle cleared! +1 Katarina Coin. Loading the next board…";
   updateStats();
   launchConfetti(85);
   setTimeout(startNewGame, 1600);
@@ -234,6 +238,20 @@ function completePuzzle() {
 function updateStats() {
   $("#token-count").textContent = progress.tokens;
   $("#puzzle-number").textContent = String(progress.tokens + 1).padStart(2, "0");
+}
+
+function updateBirthdayCountdown() {
+  const remaining = Math.max(0, BIRTHDAY_DEADLINE.getTime() - Date.now());
+  if (remaining <= 0) {
+    $("#birthday-countdown").textContent = "Happy Birthday, Katarina!";
+    triggerBirthdayFireworks();
+    return;
+  }
+  const days = Math.floor(remaining / 86400000);
+  const hours = Math.floor((remaining / 3600000) % 24);
+  const minutes = Math.floor((remaining / 60000) % 60);
+  const seconds = Math.floor((remaining / 1000) % 60);
+  $("#birthday-countdown").textContent = `Birthday in ${String(days).padStart(3, "0")}d ${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
 }
 
 function tickTimer() {
@@ -296,6 +314,55 @@ function launchConfetti(count = 100) {
   confettiFrame = requestAnimationFrame(draw);
 }
 
+function triggerBirthdayFireworks() {
+  if (localStorage.getItem(FIREWORKS_KEY) === "shown") return;
+  localStorage.setItem(FIREWORKS_KEY, "shown");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  cancelAnimationFrame(fireworksFrame);
+  const canvas = $("#confetti");
+  const context = canvas.getContext("2d");
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = innerWidth * ratio;
+  canvas.height = innerHeight * ratio;
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const colors = ["#ef5f55", "#f7c85b", "#8ac9b5", "#8c83c6", "#ffffff"];
+  const particles = [];
+  let lastBurst = -Infinity;
+  const burst = (x = Math.random() * innerWidth, y = innerHeight * (.2 + Math.random() * .42)) => {
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    for (let index = 0; index < 48; index += 1) {
+      const angle = (Math.PI * 2 * index) / 48;
+      const speed = 1.5 + Math.random() * 3.5;
+      particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color, size: 1.5 + Math.random() * 2.5 });
+    }
+  };
+  const started = performance.now();
+  burst(innerWidth * .3, innerHeight * .38);
+  burst(innerWidth * .7, innerHeight * .28);
+  function draw(now) {
+    context.clearRect(0, 0, innerWidth, innerHeight);
+    if (now - lastBurst > 650 && now - started < 7000) {
+      burst();
+      lastBurst = now;
+    }
+    particles.forEach((particle) => {
+      particle.x += particle.vx;
+      particle.y += particle.vy;
+      particle.vy += .025;
+      particle.alpha -= .012;
+      context.globalAlpha = Math.max(0, particle.alpha);
+      context.fillStyle = particle.color;
+      context.beginPath();
+      context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+      context.fill();
+    });
+    context.globalAlpha = 1;
+    if (now - started < 9000 && particles.some((particle) => particle.alpha > 0)) fireworksFrame = requestAnimationFrame(draw);
+    else context.clearRect(0, 0, innerWidth, innerHeight);
+  }
+  fireworksFrame = requestAnimationFrame(draw);
+}
+
 $$('[data-number]').forEach((button) => button.addEventListener("click", () => placeNumber(button.dataset.number)));
 $("#erase-button").addEventListener("click", eraseSelected);
 $("#hint-button").addEventListener("click", useHint);
@@ -319,9 +386,12 @@ document.addEventListener("keydown", (event) => {
 });
 
 updateStats();
+updateBirthdayCountdown();
 startNewGame();
 timerId = setInterval(tickTimer, 1000);
+birthdayTimerId = setInterval(updateBirthdayCountdown, 1000);
 
 window.addEventListener("beforeunload", () => {
   clearInterval(timerId);
+  clearInterval(birthdayTimerId);
 });

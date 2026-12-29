@@ -57,6 +57,11 @@ main {
 }
 h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; }
 .game-status { display: flex; align-items: center; gap: 12px; }
+.birthday-countdown {
+  color: var(--muted);
+  font: 650 .72rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
 .token-count {
   display: inline-flex;
   align-items: baseline;
@@ -68,6 +73,7 @@ h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; }
   font-size: .8rem;
   font-weight: 700;
 }
+.token-count { white-space: nowrap; }
 .token-count strong { font: 800 1rem ui-monospace, SFMono-Regular, Menlo, monospace; }
 .timer { font: 700 1rem ui-monospace, SFMono-Regular, Menlo, monospace; }
 
@@ -169,6 +175,7 @@ h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; }
   .game-heading { padding-inline: 7px; }
   h1 { font-size: 1.3rem; }
   .game-status { flex-direction: column; align-items: flex-end; gap: 5px; }
+  .birthday-countdown { font-size: .65rem; }
   .token-count { padding: 5px 9px; }
   .game-options { padding-inline: 7px; }
   .sudoku-board { border-width: 2px; border-radius: 4px; }
