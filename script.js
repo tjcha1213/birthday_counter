@@ -17,6 +17,7 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 
 const board = $("#sudoku-board");
 const message = $("#game-message");
+const hintDialog = $("#hint-dialog");
 let progress = readStorage(PROGRESS_KEY, defaultProgress);
 try {
   const savedProgress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
@@ -200,6 +201,7 @@ function useHint() {
   $("#hints-left").textContent = `${hintsRemaining} left`;
   $("#hint-button").disabled = hintsRemaining === 0;
   message.textContent = "A birthday hint landed in the highlighted square.";
+  hintDialog.showModal();
   if (entries.every(Boolean)) checkBoard();
 }
 
@@ -368,8 +370,14 @@ $("#erase-button").addEventListener("click", eraseSelected);
 $("#hint-button").addEventListener("click", useHint);
 $("#check-button").addEventListener("click", checkBoard);
 $("#new-game").addEventListener("click", startNewGame);
+$("#close-hint-dialog").addEventListener("click", () => hintDialog.close());
+$("#hint-dialog-ok").addEventListener("click", () => hintDialog.close());
 
 document.addEventListener("keydown", (event) => {
+  if (hintDialog.open && event.key === "Escape") {
+    hintDialog.close();
+    return;
+  }
   if (event.target?.matches?.(".cell")) {
     if (event.key.startsWith("Arrow")) {
       event.preventDefault();
