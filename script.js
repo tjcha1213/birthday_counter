@@ -1,4 +1,5 @@
 const PROGRESS_KEY = "birthday-sudoku-progress-v1";
+const MARKET_KEY = "birthday-sudoku-market-v1";
 const PUZZLE_LEVEL = "hard";
 const BIRTHDAY_DEADLINE = new Date(2027, 0, 1, 0, 0, 0);
 const FIREWORKS_KEY = "birthday-sudoku-fireworks-2027";
@@ -38,6 +39,7 @@ let completed = false;
 let confettiFrame;
 let fireworksFrame;
 let birthdayAudioContext;
+let marketInventory = readStorage(MARKET_KEY, {});
 
 function readStorage(key, fallback) {
   try {
@@ -52,6 +54,14 @@ function saveProgress() {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
   } catch {
     // The game still works when browser storage is unavailable.
+  }
+}
+
+function saveMarket() {
+  try {
+    localStorage.setItem(MARKET_KEY, JSON.stringify(marketInventory));
+  } catch {
+    // Purchases remain available for this session when storage is unavailable.
   }
 }
 
@@ -255,7 +265,34 @@ function completePuzzle() {
 
 function updateStats() {
   $("#token-count").textContent = progress.tokens;
+  $("#market-token-count").textContent = progress.tokens;
   $("#puzzle-number").textContent = String(progress.tokens + 1).padStart(2, "0");
+}
+
+function updateMarket() {
+  $$(".buy-item").forEach((button) => {
+    const owned = Boolean(marketInventory[button.dataset.marketItem]);
+    button.disabled = owned;
+    button.textContent = owned ? "Owned" : "Trade";
+    button.setAttribute("aria-label", owned ? `${button.closest(".market-item").querySelector("strong").textContent} owned` : `Trade ${button.closest(".market-item").querySelector("strong").textContent}`);
+  });
+}
+
+function buyMarketItem(button) {
+  const item = button.dataset.marketItem;
+  const price = Number(button.dataset.price);
+  if (marketInventory[item]) return;
+  if (progress.tokens < price) {
+    $("#market-message").textContent = `You need ${price - progress.tokens} more Katarina Coin${price - progress.tokens === 1 ? "" : "s"}.`;
+    return;
+  }
+  progress.tokens -= price;
+  marketInventory[item] = true;
+  saveProgress();
+  saveMarket();
+  updateStats();
+  updateMarket();
+  $("#market-message").textContent = `${button.closest(".market-item").querySelector("strong").textContent} added to your birthday haul!`;
 }
 
 function updateBirthdayCountdown() {
@@ -417,6 +454,10 @@ $("#hint-button").addEventListener("click", useHint);
 $("#new-game").addEventListener("click", startNewGame);
 $("#close-hint-dialog").addEventListener("click", closeHintDialog);
 $("#hint-dialog-ok").addEventListener("click", closeHintDialog);
+$(".market-items").addEventListener("click", (event) => {
+  const button = event.target.closest(".buy-item");
+  if (button) buyMarketItem(button);
+});
 
 document.addEventListener("keydown", (event) => {
   if (hintDialog.open && event.key === "Escape") {
@@ -439,6 +480,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 updateStats();
+updateMarket();
 updateBirthdayCountdown();
 startNewGame();
 timerId = setInterval(tickTimer, 1000);

@@ -129,6 +129,34 @@
       </section>
     </main>
 
+    <aside class="market-panel" aria-labelledby="market-title">
+      <div class="market-heading">
+        <div>
+          <p class="eyebrow">SPEND YOUR TOKENS</p>
+          <h2 id="market-title">Birthday Market</h2>
+        </div>
+        <span class="market-balance"><strong id="market-token-count">0</strong> KC</span>
+      </div>
+      <div class="market-items">
+        <article class="market-item">
+          <span class="market-item-icon" aria-hidden="true">🎂</span>
+          <div><strong>Birthday cake</strong><small>5 Katarina Coins</small></div>
+          <button type="button" class="buy-item" data-market-item="cake" data-price="5">Trade</button>
+        </article>
+        <article class="market-item">
+          <span class="market-item-icon" aria-hidden="true">🎁</span>
+          <div><strong>Surprise present</strong><small>8 Katarina Coins</small></div>
+          <button type="button" class="buy-item" data-market-item="present" data-price="8">Trade</button>
+        </article>
+        <article class="market-item">
+          <span class="market-item-icon" aria-hidden="true">🍱</span>
+          <div><strong>Good food</strong><small>3 Katarina Coins</small></div>
+          <button type="button" class="buy-item" data-market-item="food" data-price="3">Trade</button>
+        </article>
+      </div>
+      <p id="market-message" class="market-message" role="status" aria-live="polite">Clear puzzles to earn more coins.</p>
+    </aside>
+
     <div id="birthday-celebration" class="birthday-celebration" role="status" aria-live="polite" aria-hidden="true">
       <span class="birthday-celebration-sparkle" aria-hidden="true">✦</span>
       <strong>Happy Birthday, Katarina!</strong>

@@ -35,6 +35,57 @@ main {
   margin-inline: auto;
   padding: 24px 0;
 }
+.market-panel {
+  position: fixed;
+  z-index: 20;
+  top: 18px;
+  right: 18px;
+  width: 270px;
+  padding: 16px;
+  border: 1px solid #e0d5e9;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 12px 34px rgba(49, 92, 72, .14);
+}
+.market-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.market-heading .eyebrow { margin-bottom: 2px; color: #8c83c6; font-size: .62rem; }
+.market-heading h2 { margin: 0; font-size: 1.05rem; letter-spacing: -.03em; }
+.market-balance {
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: #725d18;
+  background: #fff5bf;
+  font: 750 .75rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+.market-items { display: grid; gap: 8px; margin-top: 14px; }
+.market-item {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #ece8ef;
+  border-radius: 10px;
+  background: #fcfbfd;
+}
+.market-item-icon { font-size: 1.45rem; line-height: 1; }
+.market-item strong, .market-item small { display: block; }
+.market-item strong { font-size: .78rem; }
+.market-item small { margin-top: 2px; color: var(--muted); font-size: .66rem; }
+.buy-item {
+  min-width: 50px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  color: #fff;
+  background: #315c48;
+  font-size: .68rem;
+  font-weight: 800;
+}
+.buy-item:hover:not(:disabled) { background: #254b39; }
+.buy-item:disabled { color: #55705f; background: #e3eee8; cursor: default; }
+.market-message { min-height: 18px; margin: 10px 2px 0; color: var(--muted); font-size: .68rem; line-height: 1.35; }
 .game-panel {
   min-width: 0;
   padding: 24px;
@@ -247,6 +298,7 @@ h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; }
 }
 
 @media (max-width: 580px) {
+  .market-panel { position: static; width: calc(100% - 20px); margin: 0 auto 10px; padding: 14px; }
   main { width: calc(100% - 20px); padding: 10px 0; }
   .game-panel { padding: 18px 10px; border-radius: 10px; }
   .game-heading { padding-inline: 7px; }
@@ -261,6 +313,10 @@ h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; }
   .number-pad { gap: 3px; }
   .number-pad button { border-radius: 5px; font-size: .86rem; }
   .game-actions { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 581px) and (max-width: 1180px) {
+  .market-panel { position: static; width: min(calc(100% - 32px), 760px); margin: 0 auto 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
